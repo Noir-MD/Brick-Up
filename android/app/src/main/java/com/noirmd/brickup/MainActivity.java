@@ -1,0 +1,537 @@
+package com.noirmd.brickup;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.TimePickerDialog;
+import android.annotation.SuppressLint;
+import android.bluetooth.BluetoothAdapter;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+
+public class MainActivity extends Activity {
+    private static final int REQUEST_PERMISSIONS = 41;
+    private static final int MIN_RADIUS = 2;
+    private final Map<String, String> visibleDevices = new HashMap<>();
+    private LinearLayout deviceList;
+    private LinearLayout appList;
+    private TextView statusText;
+    private TextView sessionButtonText;
+    private TextView scheduleText;
+    private TextView selectedBeaconText;
+    private TextView accessibilityText;
+    private TextView radiusText;
+    private int latestSelectedRssi;
+    private boolean hasSelectedRssi;
+    private boolean receiverRegistered;
+
+    private final BroadcastReceiver bleReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            String id = intent.getStringExtra(BleMonitorService.EXTRA_DEVICE_ID);
+            if (id != null) {
+                String name = intent.getStringExtra(BleMonitorService.EXTRA_DEVICE_NAME);
+                int rssi = intent.getIntExtra(BleMonitorService.EXTRA_RSSI, -100);
+                visibleDevices.put(id, name + "  ·  " + rssi + " dBm");
+                renderDevices();
+                if (id.equals(BrickPrefs.beaconId(MainActivity.this))) {
+                    latestSelectedRssi = rssi;
+                    hasSelectedRssi = true;
+                }
+            }
+            String error = intent.getStringExtra(BleMonitorService.EXTRA_ERROR);
+            if (error != null) {
+                Toast.makeText(MainActivity.this, error, Toast.LENGTH_LONG).show();
+            }
+            refreshStatus();
+        }
+    };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        buildScreen();
+        refreshStatus();
+        refreshAppChoices();
+    }
+
+    @Override
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
+    protected void onResume() {
+        super.onResume();
+        IntentFilter filter = new IntentFilter(BleMonitorService.ACTION_STATE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(bleReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(bleReceiver, filter);
+        }
+        receiverRegistered = true;
+        refreshStatus();
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+                || ((android.app.AlarmManager) getSystemService(ALARM_SERVICE)).canScheduleExactAlarms()) {
+            ScheduleReceiver.scheduleNextStart(this);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        if (receiverRegistered) {
+            unregisterReceiver(bleReceiver);
+            receiverRegistered = false;
+        }
+        super.onPause();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_PERMISSIONS && hasBluetoothPermission()) {
+            startBleService();
+        } else if (requestCode == REQUEST_PERMISSIONS) {
+            Toast.makeText(this, "Bluetooth permission is needed to scan for a Brick.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void buildScreen() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(20), dp(24), dp(20), dp(32));
+        content.setBackgroundColor(Color.rgb(11, 16, 32));
+        scroll.addView(content);
+
+        TextView brand = text("BRICK UP", 13, Color.rgb(172, 151, 255), true);
+        content.addView(brand);
+        TextView heading = text("Waktunya beristirahat.", 29, Color.WHITE, true);
+        heading.setPadding(0, dp(8), 0, dp(8));
+        content.addView(heading);
+        TextView intro = text("Jauhkan distraksi. Beri pikiranmu ruang untuk pulih.", 15, Color.rgb(196, 202, 220), false);
+        content.addView(intro);
+
+        content.addView(sectionTitle("Status Brick Mode"));
+        statusText = text("", 16, Color.WHITE, false);
+        addCard(content, statusText);
+        Button sessionButton = button("");
+        sessionButtonText = sessionButton;
+        sessionButton.setOnClickListener(view -> toggleSession());
+        content.addView(sessionButton, matchWidth());
+
+        content.addView(sectionTitle("Jadwal harian"));
+        scheduleText = text("", 15, Color.WHITE, true);
+        addCard(content, scheduleText);
+        LinearLayout timeButtons = row();
+        Button bedtime = button("Atur waktu tidur");
+        Button wake = button("Atur waktu bangun");
+        bedtime.setOnClickListener(view -> chooseTime(true));
+        wake.setOnClickListener(view -> chooseTime(false));
+        timeButtons.addView(bedtime, weighted());
+        addGap(timeButtons, 8);
+        timeButtons.addView(wake, weighted());
+        content.addView(timeButtons, matchWidth());
+        Button saveSchedule = button("Aktifkan jadwal harian");
+        saveSchedule.setOnClickListener(view -> activateSchedule());
+        content.addView(saveSchedule, matchWidth());
+
+        content.addView(sectionTitle("Beacon Brick (BLE)"));
+        selectedBeaconText = text("", 14, Color.WHITE, false);
+        addCard(content, selectedBeaconText);
+        Button scanButton = button("Pindai beacon BLE");
+        scanButton.setOnClickListener(view -> requestBlePermissions());
+        content.addView(scanButton, matchWidth());
+        deviceList = new LinearLayout(this);
+        deviceList.setOrientation(LinearLayout.VERTICAL);
+        content.addView(deviceList, matchWidth());
+        radiusText = text("", 14, Color.rgb(196, 202, 220), true);
+        content.addView(radiusText);
+        SeekBar radiusBar = new SeekBar(this);
+        radiusBar.setMax(3);
+        radiusBar.setProgress(BrickPrefs.radius(this) - MIN_RADIUS);
+        radiusBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                int radius = MIN_RADIUS + progress;
+                BrickPrefs.setRadius(MainActivity.this, radius);
+                radiusText.setText(getResources().getQuantityString(R.plurals.radius_display, radius, radius));
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {}
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {}
+        });
+        content.addView(radiusBar, matchWidth());
+        Button calibrate = button("Kalibrasi di batas radius");
+        calibrate.setOnClickListener(view -> calibrateBeacon());
+        content.addView(calibrate, matchWidth());
+
+        content.addView(sectionTitle("Aplikasi yang dibatasi"));
+        TextView appHelp = text("Pilih aplikasi. Saat Brick Mode aktif dan beacon di luar radius, aplikasi ini akan tertutup oleh layar Brick Up.", 14, Color.rgb(196, 202, 220), false);
+        content.addView(appHelp);
+        Button accessibilityButton = button("Aktifkan izin Accessibility");
+        accessibilityButton.setOnClickListener(view -> openAccessibilitySettings());
+        content.addView(accessibilityButton, matchWidth());
+        accessibilityText = text("", 13, Color.rgb(196, 202, 220), false);
+        content.addView(accessibilityText);
+        appList = new LinearLayout(this);
+        appList.setOrientation(LinearLayout.VERTICAL);
+        content.addView(appList, matchWidth());
+
+        TextView caveat = text(
+                "Perlu Bluetooth, notifikasi, jadwal alarm tepat, dan izin Accessibility. Android dapat membatasi layanan latar belakang; aplikasi ini bukan penguncian anti-tamper.",
+                12,
+                Color.rgb(159, 169, 193),
+                false
+        );
+        caveat.setPadding(0, dp(24), 0, 0);
+        content.addView(caveat);
+        setContentView(scroll);
+        refreshScheduleText();
+        renderDevices();
+    }
+
+    private void toggleSession() {
+        if (BrickPrefs.sessionActive(this)) {
+            ScheduleReceiver.stopSession(this);
+            refreshStatus();
+            return;
+        }
+        long durationMinutes = (BrickPrefs.wakeMinutes(this) - BrickPrefs.bedtimeMinutes(this) + 24 * 60) % (24 * 60);
+        if (durationMinutes == 0) {
+            durationMinutes = 7 * 60 + 30;
+        }
+        long endAt = System.currentTimeMillis() + durationMinutes * 60_000L;
+        ScheduleReceiver.startSession(this, endAt);
+        if (hasBluetoothPermission()) {
+            startBleService();
+        } else {
+            requestBlePermissions();
+        }
+        refreshStatus();
+    }
+
+    private void chooseTime(boolean bedtime) {
+        int minutes = bedtime ? BrickPrefs.bedtimeMinutes(this) : BrickPrefs.wakeMinutes(this);
+        TimePickerDialog dialog = new TimePickerDialog(
+                this,
+                (picker, hour, minute) -> {
+                    int selectedMinutes = hour * 60 + minute;
+                    int bed = bedtime ? selectedMinutes : BrickPrefs.bedtimeMinutes(this);
+                    int wake = bedtime ? BrickPrefs.wakeMinutes(this) : selectedMinutes;
+                    BrickPrefs.setSchedule(this, bed, wake);
+                    refreshScheduleText();
+                    Toast.makeText(this, R.string.schedule_changed, Toast.LENGTH_SHORT).show();
+                },
+                minutes / 60,
+                minutes % 60,
+                true
+        );
+        dialog.show();
+    }
+
+    private void activateSchedule() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            android.app.AlarmManager alarms = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+            if (alarms != null && !alarms.canScheduleExactAlarms()) {
+                Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                intent.setData(Uri.parse("package:" + getPackageName()));
+                startActivity(intent);
+                Toast.makeText(this, "Izinkan alarm tepat, lalu tekan Aktifkan jadwal harian lagi.", Toast.LENGTH_LONG).show();
+                return;
+            }
+        }
+        ScheduleReceiver.scheduleNextStart(this);
+        Toast.makeText(this, R.string.schedule_activated, Toast.LENGTH_SHORT).show();
+    }
+
+    private void requestBlePermissions() {
+        List<String> missing = new ArrayList<>();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            addIfMissing(missing, Manifest.permission.BLUETOOTH_SCAN);
+            addIfMissing(missing, Manifest.permission.BLUETOOTH_CONNECT);
+        } else {
+            addIfMissing(missing, Manifest.permission.ACCESS_FINE_LOCATION);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            addIfMissing(missing, Manifest.permission.POST_NOTIFICATIONS);
+        }
+        if (missing.isEmpty()) {
+            startBleService();
+        } else {
+            requestPermissions(missing.toArray(new String[0]), REQUEST_PERMISSIONS);
+        }
+    }
+
+    private void addIfMissing(List<String> missing, String permission) {
+        if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+            missing.add(permission);
+        }
+    }
+
+    private boolean hasBluetoothPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED
+                    && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED;
+        }
+        return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void startBleService() {
+        if (!hasBluetoothPermission()) {
+            return;
+        }
+        android.bluetooth.BluetoothManager manager =
+                (android.bluetooth.BluetoothManager) getSystemService(BLUETOOTH_SERVICE);
+        BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
+        if (adapter == null || !adapter.isEnabled()) {
+            Toast.makeText(this, "Aktifkan Bluetooth untuk memindai beacon.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        Intent service = new Intent(this, BleMonitorService.class);
+        startForegroundService(service);
+    }
+
+    private void calibrateBeacon() {
+        if (!hasSelectedRssi) {
+            Toast.makeText(this, "Pilih beacon dan tunggu pembacaan RSSI terlebih dahulu.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        int radius = BrickPrefs.radius(this);
+        int reference = (int) Math.round(latestSelectedRssi + 20 * Math.log10(radius));
+        if (reference < -100 || reference > -20) {
+            Toast.makeText(this, "Kalibrasi tidak valid. Coba lagi pada batas radius yang dipilih.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        BrickPrefs.setReferenceRssi(this, reference);
+        Toast.makeText(
+                this,
+                getResources().getQuantityString(R.plurals.calibration_done, radius, radius),
+                Toast.LENGTH_SHORT
+        ).show();
+    }
+
+    private void openAccessibilitySettings() {
+        startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+    }
+
+    private void refreshStatus() {
+        if (statusText == null) {
+            return;
+        }
+        boolean active = BrickPrefs.sessionActive(this);
+        boolean outside = BrickPrefs.outside(this);
+        if (!active) {
+            statusText.setText(R.string.session_idle);
+        } else if (outside) {
+            statusText.setText(R.string.session_outside);
+        } else {
+            statusText.setText(R.string.session_near);
+        }
+        sessionButtonText.setText(active ? R.string.session_stop : R.string.session_start);
+        scheduleText.setText(getString(
+                R.string.schedule_display,
+                formatTime(BrickPrefs.bedtimeMinutes(this)),
+                formatTime(BrickPrefs.wakeMinutes(this))
+        ));
+        selectedBeaconText.setText(BrickPrefs.beaconId(this).isEmpty()
+                ? getString(R.string.beacon_not_selected)
+                : getString(R.string.beacon_selected, BrickPrefs.beaconId(this)));
+        accessibilityText.setText(isAccessibilityEnabled()
+                ? R.string.accessibility_on
+                : R.string.accessibility_off);
+        radiusText.setText(getResources().getQuantityString(
+                R.plurals.radius_display,
+                BrickPrefs.radius(this),
+                BrickPrefs.radius(this)
+        ));
+    }
+
+    private boolean isAccessibilityEnabled() {
+        String services = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        return services != null
+                && services.toLowerCase(java.util.Locale.ROOT)
+                .contains(getPackageName().toLowerCase(java.util.Locale.ROOT));
+    }
+
+    private void refreshScheduleText() {
+        if (scheduleText != null) {
+            scheduleText.setText(getString(
+                    R.string.schedule_display,
+                    formatTime(BrickPrefs.bedtimeMinutes(this)),
+                    formatTime(BrickPrefs.wakeMinutes(this))
+            ));
+        }
+    }
+
+    private String formatTime(int minutes) {
+        return String.format(java.util.Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60);
+    }
+
+    private void refreshAppChoices() {
+        if (appList == null) {
+            return;
+        }
+        appList.removeAllViews();
+        Intent launchIntent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        List<ResolveInfo> activities = getPackageManager().queryIntentActivities(launchIntent, 0);
+        Map<String, String> apps = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (ResolveInfo resolveInfo : activities) {
+            String packageName = resolveInfo.activityInfo.packageName;
+            if (packageName.equals(getPackageName())) {
+                continue;
+            }
+            try {
+                ApplicationInfo info = getPackageManager().getApplicationInfo(packageName, 0);
+                if ((info.flags & ApplicationInfo.FLAG_SYSTEM) == 0) {
+                    apps.put(packageName, resolveInfo.loadLabel(getPackageManager()).toString());
+                }
+            } catch (PackageManager.NameNotFoundException exception) {
+                android.util.Log.w("BrickUp", "Installed app disappeared while listing choices", exception);
+            }
+        }
+        Set<String> selected = BrickPrefs.blockedPackages(this);
+        for (Map.Entry<String, String> app : apps.entrySet()) {
+            CheckBox checkBox = new CheckBox(this);
+            checkBox.setText(app.getValue());
+            checkBox.setTextColor(Color.WHITE);
+            checkBox.setButtonTintList(android.content.res.ColorStateList.valueOf(Color.rgb(172, 151, 255)));
+            checkBox.setChecked(selected.contains(app.getKey()));
+            checkBox.setOnCheckedChangeListener((button, checked) -> {
+                Set<String> updated = BrickPrefs.blockedPackages(this);
+                if (checked) {
+                    updated.add(app.getKey());
+                } else {
+                    updated.remove(app.getKey());
+                }
+                BrickPrefs.setBlockedPackages(this, updated);
+            });
+            appList.addView(checkBox, matchWidth());
+        }
+        if (apps.isEmpty()) {
+            appList.addView(text("Tidak ditemukan aplikasi yang dapat dipilih.", 14, Color.WHITE, false));
+        }
+    }
+
+    private void renderDevices() {
+        if (deviceList == null) {
+            return;
+        }
+        deviceList.removeAllViews();
+        if (visibleDevices.isEmpty()) {
+            deviceList.addView(text("Beacon yang ditemukan akan muncul di sini.", 13, Color.rgb(196, 202, 220), false));
+            return;
+        }
+        String selected = BrickPrefs.beaconId(this);
+        for (Map.Entry<String, String> device : visibleDevices.entrySet()) {
+            Button select = button(device.getValue() + (device.getKey().equals(selected) ? "  ✓" : ""));
+            select.setOnClickListener(view -> {
+                BrickPrefs.setBeaconId(this, device.getKey());
+                selectedBeaconText.setText(getString(R.string.beacon_selected, device.getKey()));
+                hasSelectedRssi = false;
+                renderDevices();
+                startBleService();
+            });
+            deviceList.addView(select, matchWidth());
+        }
+    }
+
+    private void addCard(LinearLayout parent, View child) {
+        LinearLayout card = new LinearLayout(this);
+        card.setPadding(dp(16), dp(14), dp(16), dp(14));
+        card.setBackground(roundBackground(Color.rgb(24, 31, 51), 18));
+        card.addView(child, matchWidth());
+        LinearLayout.LayoutParams params = matchWidth();
+        params.setMargins(0, dp(8), 0, dp(12));
+        parent.addView(card, params);
+    }
+
+    private TextView sectionTitle(String value) {
+        TextView title = text(value, 18, Color.WHITE, true);
+        title.setPadding(0, dp(26), 0, dp(5));
+        return title;
+    }
+
+    private TextView text(String value, int size, int color, boolean bold) {
+        TextView view = new TextView(this);
+        view.setText(value);
+        view.setTextSize(size);
+        view.setTextColor(color);
+        if (bold) {
+            view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        }
+        return view;
+    }
+
+    private Button button(String value) {
+        Button button = new Button(this);
+        button.setText(value);
+        button.setTextColor(Color.WHITE);
+        button.setAllCaps(false);
+        button.setBackground(roundBackground(Color.rgb(83, 68, 155), 14));
+        button.setPadding(dp(10), dp(6), dp(10), dp(6));
+        return button;
+    }
+
+    private LinearLayout row() {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        return row;
+    }
+
+    private void addGap(LinearLayout row, int widthDp) {
+        View gap = new View(this);
+        row.addView(gap, new LinearLayout.LayoutParams(dp(widthDp), 1));
+    }
+
+    private LinearLayout.LayoutParams matchWidth() {
+        return new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+    }
+
+    private LinearLayout.LayoutParams weighted() {
+        return new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+    }
+
+    private GradientDrawable roundBackground(int color, int radiusDp) {
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(color);
+        background.setCornerRadius(dp(radiusDp));
+        return background;
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+}

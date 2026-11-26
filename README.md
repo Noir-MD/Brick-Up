@@ -58,6 +58,33 @@ $hash = (Get-FileHash .\dist\BrickUp.exe -Algorithm SHA256).Hash.ToLowerInvarian
 "$hash  BrickUp.exe" | Set-Content .\dist\BrickUp.exe.sha256 -Encoding ascii
 ```
 
+## Aplikasi Android
+
+Brick Up juga memiliki proyek Android native terpisah di `.\android`. APK hanya
+berjalan pada Android; berkas Windows `.exe` tidak dapat dijalankan di ponsel,
+dan belum ada aplikasi iOS. Aplikasi Android dapat memindai beacon BLE, membuat
+jadwal harian, dan membatasi aplikasi yang dipilih melalui layanan Accessibility.
+
+Build APK debug dari Windows dengan Android SDK, JDK 17, dan Gradle:
+
+```powershell
+cd .\android
+.\gradlew.bat assembleDebug
+```
+
+APK berada di `.\android\app\build\outputs\apk\debug\app-debug.apk`. Pada
+penggunaan pertama, izinkan Bluetooth dan notifikasi, aktifkan alarm tepat untuk
+jadwal otomatis, dan aktifkan Brick Up pada pengaturan Accessibility Android.
+Pilih aplikasi yang hendak dibatasi, pindai lalu pilih beacon, dan atur radius.
+Tanpa beacon yang dipilih atau ketika sinyal hilang, status dianggap di luar
+radius.
+
+Pemindaian BLE berjalan pada layanan latar depan dengan notifikasi. Android/OEM
+dapat menghentikan layanan latar belakang; pengguna juga dapat mematikan izin
+Accessibility, sehingga ini bukan penguncian anti-tamper. Pemblokiran hanya
+menarget aplikasi yang dipilih, bukan situs web atau browser. Aplikasi Android
+belum memiliki pembaruan otomatis.
+
 ### Rilis dan pembaruan manual
 
 Repositori dan GitHub Releases harus publik agar aplikasi dapat memeriksa rilis

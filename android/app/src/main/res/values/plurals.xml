@@ -1,0 +1,10 @@
+<resources>
+    <plurals name="radius_display">
+        <item quantity="one">Radius deteksi: %d meter</item>
+        <item quantity="other">Radius deteksi: %d meter</item>
+    </plurals>
+    <plurals name="calibration_done">
+        <item quantity="one">Batas beacon dikalibrasi pada %d meter.</item>
+        <item quantity="other">Batas beacon dikalibrasi pada %d meter.</item>
+    </plurals>
+</resources>
