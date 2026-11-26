@@ -1,1 +1,101 @@
-# Brick-Up
+# Brick Up
+
+Brick Up adalah prototipe pendamping istirahat yang memvisualisasikan rutinitas
+malam, daftar aplikasi dan situs yang dibatasi, serta Brick Mode berbasis jadwal
+tidur dan kedekatan dengan beacon.
+
+## Menjalankan prototipe Windows
+
+Prototipe ini menggunakan agent lokal untuk mengelola daftar blokir dan menutup
+aplikasi Windows terpilih selama simulasi. Situs dijaga pada jendela Chrome
+khusus Brick Up. Jalankan pada Windows dengan Python 3.10+ dan Google Chrome:
+
+```powershell
+python -m pip install -r .\requirements.txt
+python .\brick_up_server.py
+```
+
+Buka dashboard di jendela Chrome yang dibuat oleh agent. Tombol **Jam tidur
+dimulai** menyimulasikan jadwal istirahat; deteksi radius menggunakan beacon BLE
+yang dipilih dan tidak disimulasikan. Untuk deteksi fisik, pindai dan pilih
+beacon BLE di kartu Brick. Pemblokiran dimulai saat sinyal menunjukkan beacon
+berada di luar radius. Atur jadwal, hari, dan radius melalui **Atur jadwal**;
+durasi sesi dibatasi 15 menit sampai 12 jam.
+
+Untuk memakai ESP32-C3, pastikan perangkat menyiarkan iklan BLE (advertisement),
+tekan **Pindai beacon**, lalu pilih perangkatnya dari daftar. Pertahankan
+pemindaian saat ingin Brick Up memantau jarak. Radius 2–5 meter pada pengaturan
+menjadi ambang deteksi; estimasi jarak berasal dari RSSI dan dapat dikalibrasi
+dengan menempatkan ESP32-C3 tepat pada jarak radius yang dipilih dari laptop,
+lalu menekan **Kalibrasi batas**. Kalibrasi menyesuaikan ambang RSSI dengan
+lingkungan setempat; ulangi jika posisi laptop atau beacon berubah. Estimasi
+RSSI bersifat perkiraan dan dipengaruhi dinding,
+orientasi antena, serta gangguan radio. Jika sinyal beacon yang dipilih hilang
+lebih dari 8 detik, sistem menganggapnya di luar radius.
+
+Tambahkan setidaknya satu aplikasi atau situs sebelum menjalankan simulasi.
+Daftar aplikasi dapat diisi dari preset, aplikasi terpasang Windows, proses yang
+sedang berjalan, atau dialog pilih file `.exe`. Data daftar blokir dan sesi
+disimpan secara lokal di `%APPDATA%\InBlock` (atau `%LOCALAPPDATA%\InBlock`
+sebagai fallback).
+
+## Build Windows EXE
+
+Di Windows, pasang dependensi build dan buat satu file executable:
+
+```powershell
+python -m pip install -r .\requirements-dev.txt
+python -m PyInstaller --noconfirm .\brick_up.spec
+```
+
+File hasilnya ada di `.\dist\BrickUp.exe`. Jalankan EXE untuk membuka dashboard
+di jendela Chrome terkelola. Chrome tetap harus terpasang, dan jendela terminal
+tetap terbuka untuk menampilkan log agent. Buat checksum untuk dipasang bersama
+EXE pada GitHub Release:
+
+```powershell
+$hash = (Get-FileHash .\dist\BrickUp.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+"$hash  BrickUp.exe" | Set-Content .\dist\BrickUp.exe.sha256 -Encoding ascii
+```
+
+### Rilis dan pembaruan manual
+
+Repositori dan GitHub Releases harus publik agar aplikasi dapat memeriksa rilis
+tanpa menyimpan token GitHub di dalam EXE. Versi aplikasi ada di
+`APP_VERSION` pada `brick_up_update.py`; naikkan versinya sebelum setiap build.
+Setelah perubahan dikomit dan didorong, buat lalu dorong tag stabil `vX.Y.Z`
+yang lebih baru. GitHub Actions akan membangun EXE dan menerbitkan
+`BrickUp.exe` beserta checksum SHA-256 secara otomatis.
+
+Di aplikasi, pilih **Periksa pembaruan**. Brick Up akan meminta konfirmasi,
+mengunduh EXE dari release terbaru, memverifikasi SHA-256, lalu menutup dan
+membuka ulang aplikasi. Simpan `BrickUp.exe` di folder yang dapat ditulis oleh
+akun pengguna; pembaruan tidak dapat mengganti EXE di folder terlindungi seperti
+`Program Files` tanpa hak administrator.
+
+Untuk lingkungan pengembangan, pasang dependensi pengujian dengan
+`python -m pip install -r .\requirements-dev.txt`, lalu jalankan:
+
+```powershell
+python -m pytest .\tests
+```
+
+## Batasan prototipe
+
+- Jam tidur masih diaktifkan melalui tombol simulasi. Pemindaian BLE berjalan
+  pada komputer Windows yang menjalankan agent (bukan ponsel), sehingga
+  komputer tersebut memerlukan adaptor Bluetooth aktif dan berada dalam
+  jangkauan beacon.
+- Brick fisik, NFC, layanan mobile Android/iOS, akun, cloud, sinkronisasi,
+  dan analitik belum tersedia.
+- Pemantauan proses berjalan pada agent Windows. Pemantauan situs hanya berlaku
+  di jendela Chrome khusus Brick Up; browser lain dan jendela Chrome biasa tidak
+  dipantau.
+- Ini bukan mekanisme anti-tamper: pengguna masih dapat menghentikan agent atau
+  menjalankan aplikasi dengan hak administrator yang lebih tinggi.
+
+## Dokumen proyek
+
+- [Ide Brick Up](./docs/Brick%20Up%20-%20Ide%20.md)
+- [Rancangan Teknis](./docs/Brick%20Up%20-%20Technical%20Design.md)
+- [Desain UI](./docs/Brick%20Up%20-%20UI%20Design.png)
