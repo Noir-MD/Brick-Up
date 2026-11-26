@@ -1336,6 +1336,71 @@ button:disabled {
   }
 }
 
+@media (min-width: 760px) {
+  .app-shell {
+    width: min(100%, 1080px);
+    min-height: calc(100vh - 48px);
+    padding: 30px 36px 122px;
+  }
+
+  .dashboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .welcome,
+  .prototype-note {
+    grid-column: 1 / -1;
+  }
+
+  .welcome h1 {
+    font-size: clamp(2rem, 3.5vw, 2.8rem);
+  }
+
+  .sleep-card,
+  .simulation-section,
+  .brick-card,
+  .apps-card {
+    padding: 22px;
+  }
+
+  .sleep-clock {
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+  }
+
+  .bottom-nav {
+    bottom: 24px;
+    width: min(100%, 1080px);
+    border-bottom: 1px solid rgba(156, 174, 203, 0.1);
+    border-radius: 17px;
+  }
+}
+
+@media (max-width: 480px) {
+  .onboarding-dialog {
+    width: calc(100% - 24px);
+    height: min(700px, calc(100vh - 24px));
+    max-height: calc(100vh - 24px);
+    margin: 12px auto;
+    border-radius: 20px;
+  }
+
+  .onboarding-art {
+    height: 42%;
+    min-height: 210px;
+  }
+
+  .onboarding-content {
+    height: 38%;
+    padding: 14px 20px 0;
+  }
+
+  .onboarding-actions {
+    height: 20%;
+    padding: 10px 20px max(16px, env(safe-area-inset-bottom));
+  }
+}
+
 @media (max-width: 370px) {
   .app-shell {
     padding-right: 14px;
