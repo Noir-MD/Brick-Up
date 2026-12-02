@@ -165,7 +165,7 @@ public class MainActivity extends Activity {
 
         TextView brand = text("Brick Up", 13, Color.rgb(255, 112, 121), true);
         home.addView(brand);
-        TextView heading = text("Waktunya beristirahat.", 29, Color.WHITE, true);
+        TextView heading = text("Waktunya beristirahat", 29, Color.WHITE, true);
         heading.setPadding(0, dp(8), 0, dp(8));
         home.addView(heading);
         TextView intro = text("Jauhkan distraksi. Beri pikiranmu ruang untuk pulih.", 15, Color.rgb(196, 202, 220), false);
@@ -187,15 +187,19 @@ public class MainActivity extends Activity {
         home.addView(sessionButton, matchWidth());
 
         home.addView(sectionTitle("Jadwal istirahat malam ini"));
-        scheduleText = text("", 15, Color.WHITE, true);
+        scheduleText = text("", 20, Color.rgb(255, 112, 121), true);
         LinearLayout scheduleRow = row();
         scheduleRow.addView(icon(R.drawable.ic_moon, Color.rgb(255, 112, 121)), iconParams());
         addGap(scheduleRow, 10);
         scheduleRow.addView(scheduleText, weighted());
-        addCard(home, scheduleRow);
-        Button goSchedule = button("Atur jadwal");
-        goSchedule.setOnClickListener(view -> setView(1));
-        home.addView(goSchedule, matchWidth());
+        LinearLayout scheduleColumn = new LinearLayout(this);
+        scheduleColumn.setOrientation(LinearLayout.VERTICAL);
+        scheduleColumn.addView(scheduleRow, matchWidth());
+        TextView scheduleEdit = text("Atur jadwal", 13, Color.rgb(255, 112, 121), true);
+        scheduleEdit.setPadding(0, dp(12), 0, 0);
+        scheduleEdit.setOnClickListener(view -> setView(1));
+        scheduleColumn.addView(scheduleEdit, matchWidth());
+        addCard(home, scheduleColumn);
 
         home.addView(sectionTitle("Batu fisik"));
         selectedBeaconText = text("", 14, Color.WHITE, false);
@@ -204,7 +208,7 @@ public class MainActivity extends Activity {
         addGap(beaconRow, 10);
         beaconRow.addView(selectedBeaconText, weighted());
         addCard(home, beaconRow);
-        Button scanButton = button("Pindai beacon BLE");
+        Button scanButton = quietButton("Pindai beacon BLE");
         scanButton.setOnClickListener(view -> requestBlePermissions());
         home.addView(scanButton, matchWidth());
         deviceList = new LinearLayout(this);
@@ -234,7 +238,7 @@ public class MainActivity extends Activity {
             public void onStopTrackingTouch(SeekBar seekBar) {}
         });
         home.addView(radiusBar, matchWidth());
-        Button calibrate = button("Kalibrasi di batas radius");
+        Button calibrate = quietButton("Kalibrasi di batas radius");
         calibrate.setOnClickListener(view -> calibrateBeacon());
         home.addView(calibrate, matchWidth());
 
@@ -242,8 +246,8 @@ public class MainActivity extends Activity {
         scheduleDetailText = text("", 15, Color.WHITE, true);
         addCard(schedule, scheduleDetailText);
         LinearLayout timeButtons = row();
-        Button bedtime = button("Atur waktu tidur");
-        Button wake = button("Atur waktu bangun");
+        Button bedtime = quietButton("Atur waktu tidur");
+        Button wake = quietButton("Atur waktu bangun");
         bedtime.setOnClickListener(view -> chooseTime(true));
         wake.setOnClickListener(view -> chooseTime(false));
         timeButtons.addView(bedtime, weighted());
@@ -267,7 +271,7 @@ public class MainActivity extends Activity {
         blocks.addView(sectionTitle("Aplikasi yang dibatasi"));
         TextView appHelp = text("Pilih aplikasi. Saat Brick Mode aktif dan beacon di luar radius, aplikasi ini akan tertutup oleh layar Brick Up.", 14, Color.rgb(196, 202, 220), false);
         blocks.addView(appHelp);
-        Button accessibilityButton = button("Aktifkan izin Accessibility");
+        Button accessibilityButton = quietButton("Aktifkan izin Accessibility");
         accessibilityButton.setOnClickListener(view -> openAccessibilitySettings());
         LinearLayout.LayoutParams accessParams = matchWidth();
         accessParams.setMargins(0, dp(12), 0, 0);
@@ -606,7 +610,7 @@ public class MainActivity extends Activity {
         }
         String selected = BrickPrefs.beaconId(this);
         for (Map.Entry<String, String> device : visibleDevices.entrySet()) {
-            Button select = button(device.getValue() + (device.getKey().equals(selected) ? "  ✓" : ""));
+            Button select = quietButton(device.getValue() + (device.getKey().equals(selected) ? "  ✓" : ""));
             select.setOnClickListener(view -> {
                 BrickPrefs.setBeaconId(this, device.getKey());
                 selectedBeaconText.setText(getString(R.string.beacon_selected, device.getKey()));
@@ -614,7 +618,9 @@ public class MainActivity extends Activity {
                 renderDevices();
                 startBleService();
             });
-            deviceList.addView(select, matchWidth());
+            LinearLayout.LayoutParams deviceParams = matchWidth();
+            deviceParams.setMargins(0, dp(4), 0, 0);
+            deviceList.addView(select, deviceParams);
         }
     }
 
@@ -642,8 +648,8 @@ public class MainActivity extends Activity {
     }
 
     private TextView sectionTitle(String value) {
-        TextView title = text(value, 18, Color.WHITE, true);
-        title.setPadding(0, dp(26), 0, dp(5));
+        TextView title = text(value, 13, Color.rgb(159, 169, 193), false);
+        title.setPadding(0, dp(20), 0, dp(4));
         return title;
     }
 
@@ -664,6 +670,16 @@ public class MainActivity extends Activity {
         button.setTextColor(Color.rgb(32, 20, 29));
         button.setAllCaps(false);
         button.setBackground(roundBackground(Color.rgb(255, 112, 121), 12));
+        button.setPadding(dp(10), dp(6), dp(10), dp(6));
+        return button;
+    }
+
+    private Button quietButton(String value) {
+        Button button = new Button(this);
+        button.setText(value);
+        button.setTextColor(Color.rgb(242, 244, 249));
+        button.setAllCaps(false);
+        button.setBackground(roundBackground(Color.rgb(32, 44, 66), 12));
         button.setPadding(dp(10), dp(6), dp(10), dp(6));
         return button;
     }
