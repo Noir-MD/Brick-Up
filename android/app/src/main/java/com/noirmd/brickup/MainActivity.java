@@ -14,15 +14,19 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
@@ -41,17 +45,34 @@ public class MainActivity extends Activity {
     private static final int REQUEST_PERMISSIONS = 41;
     private static final int MIN_RADIUS = 2;
     private final Map<String, String> visibleDevices = new HashMap<>();
+    private final TextView[] navButtons = new TextView[3];
+    private ScrollView homeView;
+    private ScrollView scheduleView;
+    private ScrollView blocksView;
     private LinearLayout deviceList;
     private LinearLayout appList;
     private TextView statusText;
     private TextView sessionButtonText;
     private TextView scheduleText;
+    private TextView scheduleDetailText;
     private TextView selectedBeaconText;
     private TextView accessibilityText;
     private TextView radiusText;
+    private TextView sessionCountdown;
+    private TextView statusPill;
     private int latestSelectedRssi;
     private boolean hasSelectedRssi;
     private boolean receiverRegistered;
+    private final Handler ticker = new Handler(Looper.getMainLooper());
+    private final Runnable tickRunnable = new Runnable() {
+        @Override
+        public void run() {
+            refreshStatus();
+            if (BrickPrefs.sessionActive(MainActivity.this)) {
+                ticker.postDelayed(this, 1000);
+            }
+        }
+    };
 
     private final BroadcastReceiver bleReceiver = new BroadcastReceiver() {
         @Override
@@ -95,6 +116,10 @@ public class MainActivity extends Activity {
         }
         receiverRegistered = true;
         refreshStatus();
+        ticker.removeCallbacks(tickRunnable);
+        if (BrickPrefs.sessionActive(this)) {
+            ticker.postDelayed(tickRunnable, 1000);
+        }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S
                 || ((android.app.AlarmManager) getSystemService(ALARM_SERVICE)).canScheduleExactAlarms()) {
             ScheduleReceiver.scheduleNextStart(this);
@@ -103,6 +128,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        ticker.removeCallbacks(tickRunnable);
         if (receiverRegistered) {
             unregisterReceiver(bleReceiver);
             receiverRegistered = false;
@@ -121,60 +147,105 @@ public class MainActivity extends Activity {
     }
 
     private void buildScreen() {
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
-        LinearLayout content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(20), dp(24), dp(20), dp(32));
-        content.setBackgroundColor(Color.rgb(11, 16, 32));
-        scroll.addView(content);
+        getWindow().setStatusBarColor(Color.rgb(11, 16, 32));
+        getWindow().setNavigationBarColor(Color.rgb(18, 26, 42));
 
-        TextView brand = text("BRICK UP", 13, Color.rgb(172, 151, 255), true);
-        content.addView(brand);
-        TextView heading = text("Waktunya beristirahat.", 29, Color.WHITE, true);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.rgb(11, 16, 32));
+
+        LinearLayout header = row();
+        header.setPadding(dp(20), dp(24), dp(20), dp(8));
+        TextView mark = text("B", 15, Color.rgb(21, 21, 35), true);
+        mark.setGravity(Gravity.CENTER);
+        mark.setBackground(roundBackground(Color.rgb(255, 112, 121), 10));
+        header.addView(mark, new LinearLayout.LayoutParams(dp(36), dp(36)));
+        addGap(header, 12);
+        LinearLayout brandColumn = new LinearLayout(this);
+        brandColumn.setOrientation(LinearLayout.VERTICAL);
+        brandColumn.addView(text("Brick Up", 14, Color.WHITE, true), matchWidth());
+        brandColumn.addView(text("Waktunya istirahat", 11, Color.rgb(159, 169, 193), false), matchWidth());
+        header.addView(brandColumn, weighted());
+        statusPill = text("Siap", 12, Color.rgb(159, 169, 193), true);
+        statusPill.setGravity(Gravity.CENTER);
+        statusPill.setPadding(dp(12), dp(6), dp(12), dp(6));
+        GradientDrawable pillBackground = roundBackground(Color.rgb(21, 30, 48), 999);
+        pillBackground.setStroke(dp(1), Color.rgb(32, 42, 60));
+        statusPill.setBackground(pillBackground);
+        header.addView(statusPill, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        ));
+        root.addView(header, matchWidth());
+
+        LinearLayout home = new LinearLayout(this);
+        LinearLayout schedule = new LinearLayout(this);
+        LinearLayout blocks = new LinearLayout(this);
+        homeView = pane(home);
+        scheduleView = pane(schedule);
+        blocksView = pane(blocks);
+        root.addView(homeView, paneParams());
+        root.addView(scheduleView, paneParams());
+        root.addView(blocksView, paneParams());
+
+        TextView heading = text("Waktunya beristirahat", 29, Color.WHITE, true);
         heading.setPadding(0, dp(8), 0, dp(8));
-        content.addView(heading);
+        home.addView(heading);
         TextView intro = text("Jauhkan distraksi. Beri pikiranmu ruang untuk pulih.", 15, Color.rgb(196, 202, 220), false);
-        content.addView(intro);
+        home.addView(intro);
 
-        content.addView(sectionTitle("Status Brick Mode"));
+        home.addView(sectionTitle("Status Brick Mode"));
+        LinearLayout statusColumn = new LinearLayout(this);
+        statusColumn.setOrientation(LinearLayout.VERTICAL);
         statusText = text("", 16, Color.WHITE, false);
-        addCard(content, statusText);
+        statusColumn.addView(statusText, matchWidth());
+        sessionCountdown = text("", 13, Color.rgb(159, 169, 193), false);
+        sessionCountdown.setPadding(0, dp(4), 0, 0);
+        sessionCountdown.setVisibility(View.GONE);
+        statusColumn.addView(sessionCountdown, matchWidth());
+        addCard(home, statusColumn);
         Button sessionButton = button("");
         sessionButtonText = sessionButton;
         sessionButton.setOnClickListener(view -> toggleSession());
-        content.addView(sessionButton, matchWidth());
+        home.addView(sessionButton, matchWidth());
 
-        content.addView(sectionTitle("Jadwal harian"));
-        scheduleText = text("", 15, Color.WHITE, true);
-        addCard(content, scheduleText);
-        LinearLayout timeButtons = row();
-        Button bedtime = button("Atur waktu tidur");
-        Button wake = button("Atur waktu bangun");
-        bedtime.setOnClickListener(view -> chooseTime(true));
-        wake.setOnClickListener(view -> chooseTime(false));
-        timeButtons.addView(bedtime, weighted());
-        addGap(timeButtons, 8);
-        timeButtons.addView(wake, weighted());
-        content.addView(timeButtons, matchWidth());
-        Button saveSchedule = button("Aktifkan jadwal harian");
-        saveSchedule.setOnClickListener(view -> activateSchedule());
-        content.addView(saveSchedule, matchWidth());
+        home.addView(sectionTitle("Jadwal istirahat malam ini"));
+        scheduleText = text("", 20, Color.rgb(255, 112, 121), true);
+        LinearLayout scheduleRow = row();
+        scheduleRow.addView(icon(R.drawable.ic_moon, Color.rgb(255, 112, 121)), iconParams());
+        addGap(scheduleRow, 10);
+        scheduleRow.addView(scheduleText, weighted());
+        LinearLayout scheduleColumn = new LinearLayout(this);
+        scheduleColumn.setOrientation(LinearLayout.VERTICAL);
+        scheduleColumn.addView(scheduleRow, matchWidth());
+        TextView scheduleEdit = text("Atur jadwal", 13, Color.rgb(255, 112, 121), true);
+        scheduleEdit.setPadding(0, dp(12), 0, 0);
+        scheduleEdit.setOnClickListener(view -> setView(1));
+        scheduleColumn.addView(scheduleEdit, matchWidth());
+        addCard(home, scheduleColumn);
 
-        content.addView(sectionTitle("Beacon Brick (BLE)"));
+        home.addView(sectionTitle("Batu fisik"));
         selectedBeaconText = text("", 14, Color.WHITE, false);
-        addCard(content, selectedBeaconText);
-        Button scanButton = button("Pindai beacon BLE");
+        LinearLayout beaconRow = row();
+        beaconRow.addView(icon(R.drawable.ic_bluetooth, Color.rgb(159, 169, 193)), iconParams());
+        addGap(beaconRow, 10);
+        beaconRow.addView(selectedBeaconText, weighted());
+        addCard(home, beaconRow);
+        Button scanButton = quietButton("Pindai beacon BLE");
         scanButton.setOnClickListener(view -> requestBlePermissions());
-        content.addView(scanButton, matchWidth());
+        home.addView(scanButton, matchWidth());
         deviceList = new LinearLayout(this);
         deviceList.setOrientation(LinearLayout.VERTICAL);
-        content.addView(deviceList, matchWidth());
+        home.addView(deviceList, matchWidth());
         radiusText = text("", 14, Color.rgb(196, 202, 220), true);
-        content.addView(radiusText);
+        radiusText.setPadding(0, dp(12), 0, dp(4));
+        home.addView(radiusText);
         SeekBar radiusBar = new SeekBar(this);
         radiusBar.setMax(3);
         radiusBar.setProgress(BrickPrefs.radius(this) - MIN_RADIUS);
+        radiusBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(255, 112, 121)));
+        radiusBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(61, 74, 96)));
+        radiusBar.setThumbTintList(android.content.res.ColorStateList.valueOf(Color.rgb(255, 112, 121)));
         radiusBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -189,23 +260,28 @@ public class MainActivity extends Activity {
             @Override
             public void onStopTrackingTouch(SeekBar seekBar) {}
         });
-        content.addView(radiusBar, matchWidth());
-        Button calibrate = button("Kalibrasi di batas radius");
+        home.addView(radiusBar, matchWidth());
+        Button calibrate = quietButton("Kalibrasi di batas radius");
         calibrate.setOnClickListener(view -> calibrateBeacon());
-        content.addView(calibrate, matchWidth());
+        home.addView(calibrate, matchWidth());
 
-        content.addView(sectionTitle("Aplikasi yang dibatasi"));
-        TextView appHelp = text("Pilih aplikasi. Saat Brick Mode aktif dan beacon di luar radius, aplikasi ini akan tertutup oleh layar Brick Up.", 14, Color.rgb(196, 202, 220), false);
-        content.addView(appHelp);
-        Button accessibilityButton = button("Aktifkan izin Accessibility");
-        accessibilityButton.setOnClickListener(view -> openAccessibilitySettings());
-        content.addView(accessibilityButton, matchWidth());
-        accessibilityText = text("", 13, Color.rgb(196, 202, 220), false);
-        content.addView(accessibilityText);
-        appList = new LinearLayout(this);
-        appList.setOrientation(LinearLayout.VERTICAL);
-        content.addView(appList, matchWidth());
-
+        schedule.addView(sectionTitle("Jadwal harian"));
+        scheduleDetailText = text("", 15, Color.WHITE, true);
+        addCard(schedule, scheduleDetailText);
+        LinearLayout timeButtons = row();
+        Button bedtime = quietButton("Atur waktu tidur");
+        Button wake = quietButton("Atur waktu bangun");
+        bedtime.setOnClickListener(view -> chooseTime(true));
+        wake.setOnClickListener(view -> chooseTime(false));
+        timeButtons.addView(bedtime, weighted());
+        addGap(timeButtons, 8);
+        timeButtons.addView(wake, weighted());
+        schedule.addView(timeButtons, matchWidth());
+        Button saveSchedule = button("Aktifkan jadwal harian");
+        saveSchedule.setOnClickListener(view -> activateSchedule());
+        LinearLayout.LayoutParams saveParams = matchWidth();
+        saveParams.setMargins(0, dp(8), 0, 0);
+        schedule.addView(saveSchedule, saveParams);
         TextView caveat = text(
                 "Perlu Bluetooth, notifikasi, jadwal alarm tepat, dan izin Accessibility. Android dapat membatasi layanan latar belakang; aplikasi ini bukan penguncian anti-tamper.",
                 12,
@@ -213,15 +289,106 @@ public class MainActivity extends Activity {
                 false
         );
         caveat.setPadding(0, dp(24), 0, 0);
-        content.addView(caveat);
-        setContentView(scroll);
+        schedule.addView(caveat);
+
+        blocks.addView(sectionTitle("Aplikasi yang dibatasi"));
+        TextView appHelp = text("Pilih aplikasi. Saat Brick Mode aktif dan beacon di luar radius, aplikasi ini akan tertutup oleh layar Brick Up.", 14, Color.rgb(196, 202, 220), false);
+        blocks.addView(appHelp);
+        Button accessibilityButton = quietButton("Aktifkan izin Accessibility");
+        accessibilityButton.setOnClickListener(view -> openAccessibilitySettings());
+        LinearLayout.LayoutParams accessParams = matchWidth();
+        accessParams.setMargins(0, dp(12), 0, 0);
+        blocks.addView(accessibilityButton, accessParams);
+        accessibilityText = text("", 13, Color.rgb(196, 202, 220), false);
+        accessibilityText.setPadding(0, dp(8), 0, dp(8));
+        blocks.addView(accessibilityText);
+        appList = new LinearLayout(this);
+        appList.setOrientation(LinearLayout.VERTICAL);
+        blocks.addView(appList, matchWidth());
+
+        View hairline = new View(this);
+        hairline.setBackgroundColor(Color.rgb(32, 44, 66));
+        root.addView(hairline, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));
+        root.addView(buildNavBar(), matchWidth());
+
+        setContentView(root);
+        applySystemBarInsets(root);
+        setView(0);
         refreshScheduleText();
         renderDevices();
+    }
+
+    private void applySystemBarInsets(View root) {
+        root.setOnApplyWindowInsetsListener((view, insets) -> {
+            int top;
+            int bottom;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                android.graphics.Insets bars = insets.getInsets(android.view.WindowInsets.Type.systemBars());
+                top = bars.top;
+                bottom = bars.bottom;
+            } else {
+                top = insets.getSystemWindowInsetTop();
+                bottom = insets.getSystemWindowInsetBottom();
+            }
+            view.setPadding(0, top, 0, bottom);
+            return insets;
+        });
+    }
+
+    private ScrollView pane(LinearLayout content) {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(20), dp(8), dp(20), dp(24));
+        scroll.addView(content);
+        return scroll;
+    }
+
+    private LinearLayout.LayoutParams paneParams() {
+        return new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1);
+    }
+
+    private LinearLayout buildNavBar() {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setBackgroundColor(Color.rgb(18, 26, 42));
+        String[] labels = {"Beranda", "Jadwal", "Blokir"};
+        int[] icons = {R.drawable.ic_home, R.drawable.ic_calendar, R.drawable.ic_shield};
+        for (int i = 0; i < labels.length; i++) {
+            TextView item = text(labels[i], 13, Color.rgb(159, 169, 193), true);
+            item.setGravity(Gravity.CENTER);
+            item.setPadding(dp(8), dp(12), dp(8), dp(12));
+            item.setCompoundDrawablesRelativeWithIntrinsicBounds(icons[i], 0, 0, 0);
+            item.setCompoundDrawablePadding(dp(8));
+            final int index = i;
+            item.setOnClickListener(view -> setView(index));
+            navButtons[i] = item;
+            LinearLayout.LayoutParams params = weighted();
+            params.setMargins(dp(4), dp(6), dp(4), dp(6));
+            bar.addView(item, params);
+        }
+        return bar;
+    }
+
+    private void setView(int index) {
+        homeView.setVisibility(index == 0 ? View.VISIBLE : View.GONE);
+        scheduleView.setVisibility(index == 1 ? View.VISIBLE : View.GONE);
+        blocksView.setVisibility(index == 2 ? View.VISIBLE : View.GONE);
+        for (int i = 0; i < navButtons.length; i++) {
+            boolean selected = i == index;
+            navButtons[i].setTextColor(selected ? Color.rgb(255, 112, 121) : Color.rgb(159, 169, 193));
+            navButtons[i].setBackground(selected ? roundBackground(Color.argb(31, 255, 112, 121), 10) : null);
+            Drawable icon = navButtons[i].getCompoundDrawablesRelative()[0];
+            if (icon != null) {
+                icon.setTint(selected ? Color.rgb(255, 112, 121) : Color.rgb(159, 169, 193));
+            }
+        }
     }
 
     private void toggleSession() {
         if (BrickPrefs.sessionActive(this)) {
             ScheduleReceiver.stopSession(this);
+            ticker.removeCallbacks(tickRunnable);
             refreshStatus();
             return;
         }
@@ -231,6 +398,8 @@ public class MainActivity extends Activity {
         }
         long endAt = System.currentTimeMillis() + durationMinutes * 60_000L;
         ScheduleReceiver.startSession(this, endAt);
+        ticker.removeCallbacks(tickRunnable);
+        ticker.postDelayed(tickRunnable, 1000);
         if (hasBluetoothPermission()) {
             startBleService();
         } else {
@@ -357,11 +526,22 @@ public class MainActivity extends Activity {
             statusText.setText(R.string.session_near);
         }
         sessionButtonText.setText(active ? R.string.session_stop : R.string.session_start);
-        scheduleText.setText(getString(
-                R.string.schedule_display,
-                formatTime(BrickPrefs.bedtimeMinutes(this)),
-                formatTime(BrickPrefs.wakeMinutes(this))
-        ));
+        statusPill.setText(active ? "Aktif" : "Siap");
+        statusPill.setTextColor(active ? Color.rgb(255, 112, 121) : Color.rgb(159, 169, 193));
+        if (active) {
+            long remaining = Math.max(0, BrickPrefs.sessionEnd(this) - System.currentTimeMillis()) / 1000;
+            sessionCountdown.setText(String.format(
+                    java.util.Locale.ROOT,
+                    "Sisa waktu %02d:%02d:%02d",
+                    remaining / 3600,
+                    (remaining / 60) % 60,
+                    remaining % 60
+            ));
+            sessionCountdown.setVisibility(View.VISIBLE);
+        } else {
+            sessionCountdown.setVisibility(View.GONE);
+        }
+        refreshScheduleText();
         selectedBeaconText.setText(BrickPrefs.beaconId(this).isEmpty()
                 ? getString(R.string.beacon_not_selected)
                 : getString(R.string.beacon_selected, BrickPrefs.beaconId(this)));
@@ -383,13 +563,16 @@ public class MainActivity extends Activity {
     }
 
     private void refreshScheduleText() {
-        if (scheduleText != null) {
-            scheduleText.setText(getString(
-                    R.string.schedule_display,
-                    formatTime(BrickPrefs.bedtimeMinutes(this)),
-                    formatTime(BrickPrefs.wakeMinutes(this))
-            ));
+        if (scheduleText == null || scheduleDetailText == null) {
+            return;
         }
+        String display = getString(
+                R.string.schedule_display,
+                formatTime(BrickPrefs.bedtimeMinutes(this)),
+                formatTime(BrickPrefs.wakeMinutes(this))
+        );
+        scheduleText.setText(display);
+        scheduleDetailText.setText(display);
     }
 
     private String formatTime(int minutes) {
@@ -423,7 +606,7 @@ public class MainActivity extends Activity {
             CheckBox checkBox = new CheckBox(this);
             checkBox.setText(app.getValue());
             checkBox.setTextColor(Color.WHITE);
-            checkBox.setButtonTintList(android.content.res.ColorStateList.valueOf(Color.rgb(172, 151, 255)));
+            checkBox.setButtonTintList(android.content.res.ColorStateList.valueOf(Color.rgb(255, 112, 121)));
             checkBox.setChecked(selected.contains(app.getKey()));
             checkBox.setOnCheckedChangeListener((button, checked) -> {
                 Set<String> updated = BrickPrefs.blockedPackages(this);
@@ -452,7 +635,7 @@ public class MainActivity extends Activity {
         }
         String selected = BrickPrefs.beaconId(this);
         for (Map.Entry<String, String> device : visibleDevices.entrySet()) {
-            Button select = button(device.getValue() + (device.getKey().equals(selected) ? "  ✓" : ""));
+            Button select = quietButton(device.getValue() + (device.getKey().equals(selected) ? "  ✓" : ""));
             select.setOnClickListener(view -> {
                 BrickPrefs.setBeaconId(this, device.getKey());
                 selectedBeaconText.setText(getString(R.string.beacon_selected, device.getKey()));
@@ -460,23 +643,38 @@ public class MainActivity extends Activity {
                 renderDevices();
                 startBleService();
             });
-            deviceList.addView(select, matchWidth());
+            LinearLayout.LayoutParams deviceParams = matchWidth();
+            deviceParams.setMargins(0, dp(4), 0, 0);
+            deviceList.addView(select, deviceParams);
         }
     }
 
     private void addCard(LinearLayout parent, View child) {
         LinearLayout card = new LinearLayout(this);
         card.setPadding(dp(16), dp(14), dp(16), dp(14));
-        card.setBackground(roundBackground(Color.rgb(24, 31, 51), 18));
+        GradientDrawable background = roundBackground(Color.rgb(21, 30, 48), 16);
+        background.setStroke(dp(1), Color.rgb(32, 42, 60));
+        card.setBackground(background);
         card.addView(child, matchWidth());
         LinearLayout.LayoutParams params = matchWidth();
         params.setMargins(0, dp(8), 0, dp(12));
         parent.addView(card, params);
     }
 
+    private ImageView icon(int resId, int tint) {
+        ImageView view = new ImageView(this);
+        view.setImageResource(resId);
+        view.setColorFilter(tint);
+        return view;
+    }
+
+    private LinearLayout.LayoutParams iconParams() {
+        return new LinearLayout.LayoutParams(dp(18), dp(18));
+    }
+
     private TextView sectionTitle(String value) {
-        TextView title = text(value, 18, Color.WHITE, true);
-        title.setPadding(0, dp(26), 0, dp(5));
+        TextView title = text(value, 13, Color.rgb(159, 169, 193), false);
+        title.setPadding(0, dp(20), 0, dp(4));
         return title;
     }
 
@@ -494,9 +692,19 @@ public class MainActivity extends Activity {
     private Button button(String value) {
         Button button = new Button(this);
         button.setText(value);
-        button.setTextColor(Color.WHITE);
+        button.setTextColor(Color.rgb(32, 20, 29));
         button.setAllCaps(false);
-        button.setBackground(roundBackground(Color.rgb(83, 68, 155), 14));
+        button.setBackground(roundBackground(Color.rgb(255, 112, 121), 12));
+        button.setPadding(dp(10), dp(6), dp(10), dp(6));
+        return button;
+    }
+
+    private Button quietButton(String value) {
+        Button button = new Button(this);
+        button.setText(value);
+        button.setTextColor(Color.rgb(242, 244, 249));
+        button.setAllCaps(false);
+        button.setBackground(roundBackground(Color.rgb(32, 44, 66), 12));
         button.setPadding(dp(10), dp(6), dp(10), dp(6));
         return button;
     }

@@ -96,7 +96,7 @@ public class BrickAccessibilityService extends AccessibilityService {
 
         TextView moon = new TextView(this);
         moon.setText("☾");
-        moon.setTextColor(Color.rgb(172, 151, 255));
+        moon.setTextColor(Color.rgb(255, 112, 121));
         moon.setTextSize(52);
         moon.setGravity(Gravity.CENTER);
         scrim.addView(moon, matchWidthWrapHeight());
