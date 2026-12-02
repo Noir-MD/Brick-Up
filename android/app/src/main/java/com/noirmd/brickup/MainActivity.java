@@ -14,15 +14,19 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
@@ -54,9 +58,20 @@ public class MainActivity extends Activity {
     private TextView selectedBeaconText;
     private TextView accessibilityText;
     private TextView radiusText;
+    private TextView sessionCountdown;
     private int latestSelectedRssi;
     private boolean hasSelectedRssi;
     private boolean receiverRegistered;
+    private final Handler ticker = new Handler(Looper.getMainLooper());
+    private final Runnable tickRunnable = new Runnable() {
+        @Override
+        public void run() {
+            refreshStatus();
+            if (BrickPrefs.sessionActive(MainActivity.this)) {
+                ticker.postDelayed(this, 1000);
+            }
+        }
+    };
 
     private final BroadcastReceiver bleReceiver = new BroadcastReceiver() {
         @Override
@@ -100,6 +115,10 @@ public class MainActivity extends Activity {
         }
         receiverRegistered = true;
         refreshStatus();
+        ticker.removeCallbacks(tickRunnable);
+        if (BrickPrefs.sessionActive(this)) {
+            ticker.postDelayed(tickRunnable, 1000);
+        }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S
                 || ((android.app.AlarmManager) getSystemService(ALARM_SERVICE)).canScheduleExactAlarms()) {
             ScheduleReceiver.scheduleNextStart(this);
@@ -108,6 +127,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        ticker.removeCallbacks(tickRunnable);
         if (receiverRegistered) {
             unregisterReceiver(bleReceiver);
             receiverRegistered = false;
@@ -152,8 +172,15 @@ public class MainActivity extends Activity {
         home.addView(intro);
 
         home.addView(sectionTitle("Status Brick Mode"));
+        LinearLayout statusColumn = new LinearLayout(this);
+        statusColumn.setOrientation(LinearLayout.VERTICAL);
         statusText = text("", 16, Color.WHITE, false);
-        addCard(home, statusText);
+        statusColumn.addView(statusText, matchWidth());
+        sessionCountdown = text("", 13, Color.rgb(159, 169, 193), false);
+        sessionCountdown.setPadding(0, dp(4), 0, 0);
+        sessionCountdown.setVisibility(View.GONE);
+        statusColumn.addView(sessionCountdown, matchWidth());
+        addCard(home, statusColumn);
         Button sessionButton = button("");
         sessionButtonText = sessionButton;
         sessionButton.setOnClickListener(view -> toggleSession());
@@ -161,14 +188,22 @@ public class MainActivity extends Activity {
 
         home.addView(sectionTitle("Jadwal istirahat malam ini"));
         scheduleText = text("", 15, Color.WHITE, true);
-        addCard(home, scheduleText);
+        LinearLayout scheduleRow = row();
+        scheduleRow.addView(icon(R.drawable.ic_moon, Color.rgb(255, 112, 121)), iconParams());
+        addGap(scheduleRow, 10);
+        scheduleRow.addView(scheduleText, weighted());
+        addCard(home, scheduleRow);
         Button goSchedule = button("Atur jadwal");
         goSchedule.setOnClickListener(view -> setView(1));
         home.addView(goSchedule, matchWidth());
 
         home.addView(sectionTitle("Batu fisik"));
         selectedBeaconText = text("", 14, Color.WHITE, false);
-        addCard(home, selectedBeaconText);
+        LinearLayout beaconRow = row();
+        beaconRow.addView(icon(R.drawable.ic_bluetooth, Color.rgb(159, 169, 193)), iconParams());
+        addGap(beaconRow, 10);
+        beaconRow.addView(selectedBeaconText, weighted());
+        addCard(home, beaconRow);
         Button scanButton = button("Pindai beacon BLE");
         scanButton.setOnClickListener(view -> requestBlePermissions());
         home.addView(scanButton, matchWidth());
@@ -291,10 +326,13 @@ public class MainActivity extends Activity {
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setBackgroundColor(Color.rgb(18, 26, 42));
         String[] labels = {"Beranda", "Jadwal", "Blokir"};
+        int[] icons = {R.drawable.ic_home, R.drawable.ic_calendar, R.drawable.ic_shield};
         for (int i = 0; i < labels.length; i++) {
             TextView item = text(labels[i], 13, Color.rgb(159, 169, 193), true);
             item.setGravity(Gravity.CENTER);
             item.setPadding(dp(8), dp(12), dp(8), dp(12));
+            item.setCompoundDrawablesRelativeWithIntrinsicBounds(icons[i], 0, 0, 0);
+            item.setCompoundDrawablePadding(dp(8));
             final int index = i;
             item.setOnClickListener(view -> setView(index));
             navButtons[i] = item;
@@ -313,12 +351,17 @@ public class MainActivity extends Activity {
             boolean selected = i == index;
             navButtons[i].setTextColor(selected ? Color.rgb(255, 112, 121) : Color.rgb(159, 169, 193));
             navButtons[i].setBackground(selected ? roundBackground(Color.argb(31, 255, 112, 121), 10) : null);
+            Drawable icon = navButtons[i].getCompoundDrawablesRelative()[0];
+            if (icon != null) {
+                icon.setTint(selected ? Color.rgb(255, 112, 121) : Color.rgb(159, 169, 193));
+            }
         }
     }
 
     private void toggleSession() {
         if (BrickPrefs.sessionActive(this)) {
             ScheduleReceiver.stopSession(this);
+            ticker.removeCallbacks(tickRunnable);
             refreshStatus();
             return;
         }
@@ -328,6 +371,8 @@ public class MainActivity extends Activity {
         }
         long endAt = System.currentTimeMillis() + durationMinutes * 60_000L;
         ScheduleReceiver.startSession(this, endAt);
+        ticker.removeCallbacks(tickRunnable);
+        ticker.postDelayed(tickRunnable, 1000);
         if (hasBluetoothPermission()) {
             startBleService();
         } else {
@@ -454,6 +499,19 @@ public class MainActivity extends Activity {
             statusText.setText(R.string.session_near);
         }
         sessionButtonText.setText(active ? R.string.session_stop : R.string.session_start);
+        if (active) {
+            long remaining = Math.max(0, BrickPrefs.sessionEnd(this) - System.currentTimeMillis()) / 1000;
+            sessionCountdown.setText(String.format(
+                    java.util.Locale.ROOT,
+                    "Sisa waktu %02d:%02d:%02d",
+                    remaining / 3600,
+                    (remaining / 60) % 60,
+                    remaining % 60
+            ));
+            sessionCountdown.setVisibility(View.VISIBLE);
+        } else {
+            sessionCountdown.setVisibility(View.GONE);
+        }
         refreshScheduleText();
         selectedBeaconText.setText(BrickPrefs.beaconId(this).isEmpty()
                 ? getString(R.string.beacon_not_selected)
@@ -563,11 +621,24 @@ public class MainActivity extends Activity {
     private void addCard(LinearLayout parent, View child) {
         LinearLayout card = new LinearLayout(this);
         card.setPadding(dp(16), dp(14), dp(16), dp(14));
-        card.setBackground(roundBackground(Color.rgb(21, 30, 48), 16));
+        GradientDrawable background = roundBackground(Color.rgb(21, 30, 48), 16);
+        background.setStroke(dp(1), Color.rgb(32, 42, 60));
+        card.setBackground(background);
         card.addView(child, matchWidth());
         LinearLayout.LayoutParams params = matchWidth();
         params.setMargins(0, dp(8), 0, dp(12));
         parent.addView(card, params);
+    }
+
+    private ImageView icon(int resId, int tint) {
+        ImageView view = new ImageView(this);
+        view.setImageResource(resId);
+        view.setColorFilter(tint);
+        return view;
+    }
+
+    private LinearLayout.LayoutParams iconParams() {
+        return new LinearLayout.LayoutParams(dp(18), dp(18));
     }
 
     private TextView sectionTitle(String value) {
