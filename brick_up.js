@@ -56,34 +56,62 @@ const elements = {
   simulateBedtimeBtn: document.getElementById('simulateBedtimeBtn'),
   checkUpdatesBtn: document.getElementById('checkUpdatesBtn'),
   updateStatus: document.getElementById('updateStatus'),
-  sleepSettings: document.getElementById('sleepSettingsDialog'),
   settingsNotice: document.getElementById('settingsNotice'),
   blockOverlay: document.getElementById('blockOverlay')
 };
 
+const views = {
+  home: document.getElementById('viewHome'),
+  schedule: document.getElementById('viewSchedule'),
+  blocks: document.getElementById('viewBlocks')
+};
+const navButtons = {
+  home: document.getElementById('homeNav'),
+  schedule: document.getElementById('scheduleNav'),
+  blocks: document.getElementById('appsNav')
+};
+let currentView = 'home';
+
+function setView(name) {
+  if (!views[name]) return;
+  currentView = name;
+  Object.entries(views).forEach(([key, view]) => {
+    view.hidden = key !== name;
+  });
+  Object.entries(navButtons).forEach(([key, button]) => {
+    button.classList.toggle('selected', key === name);
+    if (key === name) {
+      button.setAttribute('aria-current', 'page');
+    } else {
+      button.removeAttribute('aria-current');
+    }
+  });
+  window.scrollTo({ top: 0 });
+}
+
 const onboardingSteps = [
   {
-    eyebrow: 'SELAMAT DATANG DI BRICK UP',
+    eyebrow: 'Selamat datang di Brick Up',
     title: 'Bangun dinding.<br />Istirahatkan pikiranmu.',
     copy: 'Taruh Brick jauh dari tempat tidur. Ponselmu kembali dekat dengannya saat waktu istirahat ingin ditutup.'
   },
   {
-    eyebrow: '1. ATUR JAM ISTIRAHAT',
+    eyebrow: '1. Atur jam istirahat',
     title: 'Pilih waktu tidur.<br />Pilih waktu bangun.',
     copy: 'Tetapkan jadwal harian agar Brick Mode hanya aktif pada jendela istirahat yang kamu pilih.'
   },
   {
-    eyebrow: '2. PILIH GANGGUAN',
+    eyebrow: '2. Pilih gangguan',
     title: 'Batasi aplikasi<br />yang menghabiskan waktu.',
     copy: 'Pilih aplikasi dan situs yang harus berhenti saat kamu meninggalkan radius Brick.'
   },
   {
-    eyebrow: '3. SIAPKAN BEACON',
+    eyebrow: '3. Siapkan beacon',
     title: 'Pasang Brick<br />di luar jangkauan tempat tidur.',
     copy: 'Siarkan beacon dari ESP32-C3, lalu pindai dan pilih beacon BLE di dashboard Brick Up.'
   },
   {
-    eyebrow: 'SEMUA SIAP',
+    eyebrow: 'Semua siap',
     title: 'Brick Up menjaga<br />saat kamu beristirahat.',
     copy: 'Aktifkan jam tidur; Brick Mode berjalan saat beacon BLE berada di luar radius.'
   }
@@ -340,6 +368,13 @@ function renderSettings() {
   });
 }
 
+const ICONS = {
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
+  bluetooth: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>',
+  chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>'
+};
+
 function renderSimulation() {
   const bedtimeOn = state.settings.bedtimeSimulated;
   const outsideRadius = state.ble.outside === true;
@@ -348,15 +383,20 @@ function renderSimulation() {
   elements.simulateBedtimeBtn.disabled = state.syncingSimulation;
   document.getElementById('sessionCountdown').classList.toggle('hidden', !locked);
   document.getElementById('timerDisplay').textContent = formatTime(state.remainingSeconds);
+  document.querySelector('.live-dot')?.classList.toggle('is-active', bedtimeOn);
+  document.querySelector('.online-dot')?.classList.toggle(
+    'is-active',
+    Boolean(state.ble.selected_id) && state.ble.outside === false
+  );
 
   elements.overallStatus.textContent = locked ? 'Brick Mode aktif' : 'Siap';
   elements.overallStatus.classList.toggle('is-active', locked);
   elements.modeStatus.classList.toggle('is-active', locked);
   elements.modeStatus.innerHTML = locked
-    ? '<span class="mode-status-icon" aria-hidden="true">✓</span><span><strong>Brick Mode aktif.</strong> Aplikasi dan situs terpilih sedang diblokir.</span>'
+    ? `<span class="mode-status-icon" aria-hidden="true">${ICONS.check}</span><span><strong>Brick Mode aktif.</strong> Aplikasi dan situs terpilih sedang diblokir.</span>`
     : bedtimeOn && outsideRadius
-      ? '<span class="mode-status-icon" aria-hidden="true">…</span><span>Mengaktifkan simulasi Brick Mode…</span>'
-      : '<span class="mode-status-icon" aria-hidden="true">i</span><span>Aktifkan jam tidur dan pastikan beacon BLE berada di luar radius.</span>';
+      ? `<span class="mode-status-icon" aria-hidden="true">${ICONS.bluetooth}</span><span>Mengaktifkan simulasi Brick Mode…</span>`
+      : `<span class="mode-status-icon" aria-hidden="true">${ICONS.info}</span><span>Aktifkan jam tidur dan pastikan beacon BLE berada di luar radius.</span>`;
 
   const brickHeading = document.getElementById('brickHeading');
   const brickCopy = brickHeading?.nextElementSibling;
@@ -639,12 +679,20 @@ function openManager(tab = 'apps') {
 function setManagerTab(tab) {
   state.managerTab = tab;
   const appsSelected = tab === 'apps';
-  document.getElementById('appsTab').classList.toggle('selected', appsSelected);
-  document.getElementById('appsTab').setAttribute('aria-selected', String(appsSelected));
-  document.getElementById('websitesTab').classList.toggle('selected', !appsSelected);
-  document.getElementById('websitesTab').setAttribute('aria-selected', String(!appsSelected));
-  document.getElementById('appsView').classList.toggle('hidden', !appsSelected);
-  document.getElementById('websitesView').classList.toggle('hidden', appsSelected);
+  const appsTab = document.getElementById('appsTab');
+  const websitesTab = document.getElementById('websitesTab');
+  appsTab.setAttribute('aria-selected', String(appsSelected));
+  appsTab.toggleAttribute('focusgroupstart', appsSelected);
+  websitesTab.setAttribute('aria-selected', String(!appsSelected));
+  websitesTab.toggleAttribute('focusgroupstart', !appsSelected);
+  const appsView = document.getElementById('appsView');
+  const websitesView = document.getElementById('websitesView');
+  appsView.hidden = !appsSelected;
+  if (appsSelected) {
+    websitesView.setAttribute('hidden', 'until-found');
+  } else {
+    websitesView.removeAttribute('hidden');
+  }
 }
 
 async function selectSource(source) {
@@ -653,8 +701,8 @@ async function selectSource(source) {
     button.classList.toggle('selected', button.dataset.source === source);
   });
   const browse = source === 'browse';
-  document.getElementById('choiceSourceView').classList.toggle('hidden', browse);
-  document.getElementById('browseSourceView').classList.toggle('hidden', !browse);
+  document.getElementById('choiceSourceView').hidden = browse;
+  document.getElementById('browseSourceView').hidden = !browse;
   if (source === 'running') {
     try {
       const result = await api('/api/processes/running');
@@ -699,17 +747,18 @@ function connectEvents() {
 }
 
 function openSettings() {
-  if (isSessionLocked()) {
-    setScenarioNotice('Matikan salah satu simulasi sebelum mengubah jadwal atau radius Brick.');
-    return;
-  }
   renderSettings();
   elements.settingsNotice.textContent = '';
-  elements.sleepSettings.showModal();
+  elements.settingsNotice.classList.remove('error');
+  setView('schedule');
 }
 
 async function saveSleepSettings(event) {
   event.preventDefault();
+  if (isSessionLocked()) {
+    elements.settingsNotice.textContent = 'Matikan salah satu simulasi sebelum mengubah jadwal atau radius Brick.';
+    return;
+  }
   const days = [...document.querySelectorAll('.day-picker input:checked')].map((input) => input.value);
   if (!days.length) {
     elements.settingsNotice.textContent = 'Pilih setidaknya satu hari untuk jadwal istirahat.';
@@ -747,7 +796,8 @@ async function saveSleepSettings(event) {
   state.settings.days = days;
   saveSettings();
   renderSettings();
-  elements.sleepSettings.close();
+  elements.settingsNotice.textContent = 'Jadwal tersimpan.';
+  elements.settingsNotice.classList.remove('error');
 }
 
 function renderOnboarding() {
@@ -758,7 +808,7 @@ function renderOnboarding() {
   document.getElementById('onboardingNextBtn').innerHTML =
     onboardingIndex === onboardingSteps.length - 1
       ? 'Mulai Brick Up'
-      : `Lanjut <span aria-hidden="true">›</span>`;
+      : `Lanjut <span aria-hidden="true">${ICONS.chevron}</span>`;
   document.getElementById('onboardingSkipBtn').classList.toggle(
     'hidden',
     onboardingIndex === onboardingSteps.length - 1
@@ -821,12 +871,11 @@ function bindEvents() {
   elements.checkUpdatesBtn.addEventListener('click', checkForUpdates);
   document.getElementById('manageBlocklistBtn').addEventListener('click', () => openManager('apps'));
   document.getElementById('addBlocklistBtn').addEventListener('click', () => openManager('apps'));
-  document.getElementById('appsNav').addEventListener('click', () => openManager('apps'));
+  document.getElementById('appsNav').addEventListener('click', () => setView('blocks'));
   document.getElementById('scheduleNav').addEventListener('click', openSettings);
-  document.getElementById('homeNav').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  document.getElementById('homeNav').addEventListener('click', () => setView('home'));
   document.getElementById('editScheduleBtn').addEventListener('click', openSettings);
   document.getElementById('editRadiusBtn').addEventListener('click', openSettings);
-  document.getElementById('closeSettingsBtn').addEventListener('click', () => elements.sleepSettings.close());
   document.getElementById('sleepSettingsForm').addEventListener('submit', saveSleepSettings);
   document.getElementById('radiusInput').addEventListener('input', (event) => {
     document.getElementById('radiusInputLabel').textContent = `${event.target.value} meter`;

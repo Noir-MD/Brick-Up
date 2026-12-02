@@ -129,7 +129,7 @@ public class MainActivity extends Activity {
         content.setBackgroundColor(Color.rgb(11, 16, 32));
         scroll.addView(content);
 
-        TextView brand = text("BRICK UP", 13, Color.rgb(172, 151, 255), true);
+        TextView brand = text("Brick Up", 13, Color.rgb(255, 112, 121), true);
         content.addView(brand);
         TextView heading = text("Waktunya beristirahat.", 29, Color.WHITE, true);
         heading.setPadding(0, dp(8), 0, dp(8));
@@ -423,7 +423,7 @@ public class MainActivity extends Activity {
             CheckBox checkBox = new CheckBox(this);
             checkBox.setText(app.getValue());
             checkBox.setTextColor(Color.WHITE);
-            checkBox.setButtonTintList(android.content.res.ColorStateList.valueOf(Color.rgb(172, 151, 255)));
+            checkBox.setButtonTintList(android.content.res.ColorStateList.valueOf(Color.rgb(255, 112, 121)));
             checkBox.setChecked(selected.contains(app.getKey()));
             checkBox.setOnCheckedChangeListener((button, checked) -> {
                 Set<String> updated = BrickPrefs.blockedPackages(this);
@@ -467,7 +467,7 @@ public class MainActivity extends Activity {
     private void addCard(LinearLayout parent, View child) {
         LinearLayout card = new LinearLayout(this);
         card.setPadding(dp(16), dp(14), dp(16), dp(14));
-        card.setBackground(roundBackground(Color.rgb(24, 31, 51), 18));
+        card.setBackground(roundBackground(Color.rgb(21, 30, 48), 16));
         card.addView(child, matchWidth());
         LinearLayout.LayoutParams params = matchWidth();
         params.setMargins(0, dp(8), 0, dp(12));
@@ -494,9 +494,9 @@ public class MainActivity extends Activity {
     private Button button(String value) {
         Button button = new Button(this);
         button.setText(value);
-        button.setTextColor(Color.WHITE);
+        button.setTextColor(Color.rgb(32, 20, 29));
         button.setAllCaps(false);
-        button.setBackground(roundBackground(Color.rgb(83, 68, 155), 14));
+        button.setBackground(roundBackground(Color.rgb(255, 112, 121), 12));
         button.setPadding(dp(10), dp(6), dp(10), dp(6));
         return button;
     }

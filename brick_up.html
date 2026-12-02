@@ -2,188 +2,193 @@
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0b1020" />
     <title>Brick Up — Waktunya beristirahat</title>
-    <link rel="stylesheet" href="brick_up.css?v=5" />
+    <link rel="stylesheet" href="brick_up.css?v=6" />
   </head>
   <body>
     <div class="app-shell">
       <header class="topbar">
         <a class="brand" href="#" aria-label="Brick Up beranda">
           <span class="brand-mark" aria-hidden="true">B</span>
-          <span><strong>Brick Up</strong><small>WAKTUNYA ISTIRAHAT</small></span>
+          <span><strong>Brick Up</strong><small>Waktunya istirahat</small></span>
         </a>
         <span class="status-pill" id="overallStatus" role="status">Siap</span>
       </header>
 
       <main class="dashboard">
-        <section class="welcome">
-          <div>
-            <p class="eyebrow">RUTINITAS MALAM</p>
-            <h1>Bangun kebiasaan<br />istirahat yang baik.</h1>
-            <p class="welcome-copy">Jauhkan distraksi. Beri pikiranmu ruang untuk pulih.</p>
-          </div>
-          <span class="moon-mark" aria-hidden="true">☾</span>
-        </section>
-
-        <section class="sleep-card" aria-labelledby="sleepHeading">
-          <div class="sleep-card-top">
-            <span class="sleep-icon" aria-hidden="true">☾</span>
-            <span class="sleep-label" id="timerCaption">JADWAL ISTIRAHAT MALAM INI</span>
-            <span class="live-dot" aria-hidden="true"></span>
-          </div>
-          <h2 id="sleepHeading">Saatnya tidur lebih nyenyak.</h2>
-          <div class="sleep-clock">
-            <span id="bedtimeDisplay">22:30</span>
-            <span class="clock-divider">—</span>
-            <span id="wakeDisplay">06:00</span>
-          </div>
-          <p class="countdown-line hidden" id="sessionCountdown">Waktu tidur tersisa <strong id="timerDisplay">07:30</strong></p>
-          <div class="sleep-card-footer">
-            <span><span class="clock-symbol" aria-hidden="true">◷</span> <span id="durationLabel">7 jam 30 menit</span></span>
-            <button id="editScheduleBtn" class="edit-link" type="button">Atur jadwal <span aria-hidden="true">›</span></button>
-          </div>
-        </section>
-
-        <section class="simulation-section" aria-labelledby="simulationHeading">
-          <div class="section-heading">
+        <section class="view view-home" id="viewHome" aria-label="Beranda">
+          <section class="welcome">
             <div>
-              <p class="eyebrow">COBA SENDIRI</p>
-              <h2 id="simulationHeading">Simulasikan Brick Mode</h2>
+              <p class="eyebrow">Rutinitas malam</p>
+              <h1>Bangun kebiasaan<br />istirahat yang baik.</h1>
+              <p class="welcome-copy">Jauhkan distraksi. Beri pikiranmu ruang untuk pulih.</p>
             </div>
-            <span class="demo-tag">PROTOTIPE</span>
-          </div>
-          <p class="section-copy">Pemblokiran aktif saat jam tidur dan beacon berada di luar radius.</p>
+            <span class="moon-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </span>
+          </section>
 
-          <div class="simulation-controls">
-            <button class="simulation-toggle" id="simulateBedtimeBtn" type="button" aria-pressed="false">
-              <span class="simulation-icon moon-icon" aria-hidden="true">☾</span>
-              <span class="simulation-label"><strong>Jam tidur dimulai</strong><small>Simulasikan jadwal istirahat</small></span>
-              <span class="switch" aria-hidden="true"><span></span></span>
-            </button>
-            <button class="simulation-toggle" id="simulateRadiusBtn" type="button" aria-pressed="false" hidden>
-              <span class="simulation-icon brick-icon" aria-hidden="true">▰</span>
-              <span class="simulation-label"><strong>Masuk radius Brick</strong><small>Simulasikan HP jauh dari beacon</small></span>
-              <span class="switch" aria-hidden="true"><span></span></span>
-            </button>
-          </div>
+          <section class="sleep-card" aria-labelledby="sleepHeading">
+            <div class="sleep-card-top">
+              <span class="sleep-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              </span>
+              <span class="sleep-label" id="timerCaption">Jadwal istirahat malam ini</span>
+              <span class="live-dot" aria-hidden="true"></span>
+            </div>
+            <h2 id="sleepHeading">Saatnya tidur lebih nyenyak.</h2>
+            <div class="sleep-clock">
+              <span id="bedtimeDisplay">22:30</span>
+              <span class="clock-divider">—</span>
+              <span id="wakeDisplay">06:00</span>
+            </div>
+            <p class="countdown-line hidden" id="sessionCountdown">Waktu tidur tersisa <strong id="timerDisplay">07:30</strong></p>
+            <div class="sleep-card-footer">
+              <span><span class="clock-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span> <span id="durationLabel">7 jam 30 menit</span></span>
+              <button id="editScheduleBtn" class="edit-link" type="button">Atur jadwal <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+            </div>
+          </section>
 
-          <div class="mode-status" id="modeStatus" role="status">
-            <span class="mode-status-icon" aria-hidden="true">i</span>
-            <span>Aktifkan jam tidur; Brick Mode aktif saat beacon berada di luar radius.</span>
-          </div>
-          <p class="notice" id="scenarioNotice" role="status" aria-live="polite"></p>
+          <section class="simulation-section" aria-labelledby="simulationHeading">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Coba sendiri</p>
+                <h2 id="simulationHeading">Simulasikan Brick Mode</h2>
+              </div>
+            </div>
+            <p class="section-copy">Pemblokiran aktif saat jam tidur dan beacon berada di luar radius.</p>
+
+            <div class="simulation-controls">
+              <button class="simulation-toggle" id="simulateBedtimeBtn" type="button" aria-pressed="false">
+                <span class="simulation-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </span>
+                <span class="simulation-label"><strong>Jam tidur dimulai</strong><small>Simulasikan jadwal istirahat</small></span>
+                <span class="switch" aria-hidden="true"><span></span></span>
+              </button>
+            </div>
+
+            <div class="mode-status" id="modeStatus" role="status">
+              <span class="mode-status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+              <span>Aktifkan jam tidur; Brick Mode aktif saat beacon berada di luar radius.</span>
+            </div>
+            <p class="notice" id="scenarioNotice" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="brick-card" aria-labelledby="brickHeading">
+            <div class="brick-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M7 28.6 11.4 18c.8-1.9 2.7-3.1 4.8-3.1h16.2c2.1 0 4 1.2 4.8 3.1l3.2 7.5c1.7 4-.7 8.5-4.9 9.2-7.6 1.3-15.4 1.3-23 0-4-.7-7-2.2-5.5-6.1Z" fill="currentColor" opacity=".8"/>
+                <path d="m15 20 4-1m7-1 5 2M12 28c7 2 17 2 24 0" stroke="#101626" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="brick-card-copy">
+              <p class="eyebrow">Batu fisik</p>
+              <h2 id="brickHeading">Brick-mu, di luar jangkauan.</h2>
+              <p>Hubungkan beacon BLE untuk mendeteksi jarak dari sinyal ESP32-C3.</p>
+            </div>
+            <button id="editRadiusBtn" class="icon-button" type="button" aria-label="Atur radius Brick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+            <div class="brick-radius"><span class="online-dot"></span><span>Radius deteksi</span><strong id="radiusDisplay">3 meter</strong></div>
+            <div class="ble-controls">
+              <div class="ble-actions">
+                <button id="bleScanBtn" class="secondary-btn" type="button">Pindai beacon</button>
+                <button id="bleCalibrateBtn" class="secondary-btn" type="button" disabled>Kalibrasi batas</button>
+              </div>
+              <label class="visually-hidden" for="bleDeviceSelect">Pilih beacon BLE</label>
+              <select id="bleDeviceSelect" disabled>
+                <option value="">Pilih beacon ESP32-C3</option>
+              </select>
+              <p class="ble-calibration-help">Untuk kalibrasi, letakkan ESP32-C3 pada jarak radius yang dipilih dari laptop.</p>
+              <p id="bleSignalStatus" class="ble-signal-status" role="status" aria-live="polite">Pemindaian BLE belum dimulai.</p>
+            </div>
+          </section>
         </section>
 
-        <section class="brick-card" aria-labelledby="brickHeading">
-          <div class="brick-card-icon" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none">
-              <path d="M7 28.6 11.4 18c.8-1.9 2.7-3.1 4.8-3.1h16.2c2.1 0 4 1.2 4.8 3.1l3.2 7.5c1.7 4-.7 8.5-4.9 9.2-7.6 1.3-15.4 1.3-23 0-4-.7-7-2.2-5.5-6.1Z" fill="currentColor" opacity=".8"/>
-              <path d="m15 20 4-1m7-1 5 2M12 28c7 2 17 2 24 0" stroke="#101626" stroke-width="1.6" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div class="brick-card-copy">
-            <p class="eyebrow">BATU FISIK</p>
-            <h2 id="brickHeading">Brick-mu, di luar jangkauan.</h2>
-            <p>Hubungkan beacon BLE untuk mendeteksi jarak dari sinyal ESP32-C3.</p>
-          </div>
-          <button id="editRadiusBtn" class="icon-button" type="button" aria-label="Atur radius Brick">›</button>
-          <div class="brick-radius"><span class="online-dot"></span><span>Radius deteksi</span><strong id="radiusDisplay">3 meter</strong></div>
-          <div class="ble-controls">
-            <div class="ble-actions">
-              <button id="bleScanBtn" class="secondary-btn" type="button">Pindai beacon</button>
-              <button id="bleCalibrateBtn" class="secondary-btn" type="button" disabled>Kalibrasi batas</button>
+        <section class="view view-schedule" id="viewSchedule" aria-label="Jadwal" hidden>
+          <section class="schedule-card" aria-labelledby="settingsHeading">
+            <div class="dialog-header">
+              <div><p class="eyebrow">Pengaturan malam</p><h2 id="settingsHeading">Jadwal istirahat</h2></div>
             </div>
-            <label class="visually-hidden" for="bleDeviceSelect">Pilih beacon BLE</label>
-            <select id="bleDeviceSelect" disabled>
-              <option value="">Pilih beacon ESP32-C3</option>
-            </select>
-            <p class="ble-calibration-help">Untuk kalibrasi, letakkan ESP32-C3 pada jarak radius yang dipilih dari laptop.</p>
-            <p id="bleSignalStatus" class="ble-signal-status" role="status" aria-live="polite">Pemindaian BLE belum dimulai.</p>
-          </div>
+            <p class="dialog-copy">Atur jam tidur, hari, dan radius Brick untuk skenario prototipe.</p>
+            <form id="sleepSettingsForm">
+              <div class="time-fields">
+                <label for="bedtimeInput">Waktu tidur<input id="bedtimeInput" type="time" value="22:30" required /></label>
+                <span class="time-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+                <label for="wakeInput">Waktu bangun<input id="wakeInput" type="time" value="06:00" required /></label>
+              </div>
+              <fieldset class="days-field">
+                <legend>Ulangi setiap</legend>
+                <div class="day-picker">
+                  <label><input type="checkbox" value="1" checked /><span>Sn</span></label>
+                  <label><input type="checkbox" value="2" checked /><span>Sl</span></label>
+                  <label><input type="checkbox" value="3" checked /><span>Rb</span></label>
+                  <label><input type="checkbox" value="4" checked /><span>Km</span></label>
+                  <label><input type="checkbox" value="5" checked /><span>Jm</span></label>
+                  <label><input type="checkbox" value="6" checked /><span>Sb</span></label>
+                  <label><input type="checkbox" value="0" checked /><span>Mg</span></label>
+                </div>
+              </fieldset>
+              <label class="radius-field" for="radiusInput">Radius Brick <span id="radiusInputLabel">3 meter</span>
+                <input id="radiusInput" type="range" min="2" max="5" step="1" value="3" />
+                <span class="range-labels"><span>2 m</span><span>5 m</span></span>
+              </label>
+              <button class="primary-btn full-width" type="submit">Simpan jadwal</button>
+              <p class="notice" id="settingsNotice" role="status"></p>
+            </form>
+          </section>
+
+          <aside class="prototype-note">
+            <span class="prototype-note-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+            <div class="prototype-note-content">
+              <span>Prototipe lokal · NFC dan sinkronisasi cloud belum tersedia.</span>
+              <button id="checkUpdatesBtn" class="text-button update-check-button" type="button">Periksa pembaruan</button>
+              <p id="updateStatus" class="update-status" role="status" aria-live="polite"></p>
+            </div>
+          </aside>
         </section>
 
-        <section class="apps-card" aria-labelledby="appsHeading">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">BATASI GANGGUAN</p>
-              <h2 id="appsHeading">Aplikasi yang diblokir</h2>
+        <section class="view view-blocks" id="viewBlocks" aria-label="Blokir" hidden>
+          <section class="apps-card" aria-labelledby="appsHeading">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Batasi gangguan</p>
+                <h2 id="appsHeading">Aplikasi yang diblokir</h2>
+              </div>
+              <button id="manageBlocklistBtn" class="edit-link" type="button">Kelola <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
             </div>
-            <button id="manageBlocklistBtn" class="edit-link" type="button">Kelola <span aria-hidden="true">›</span></button>
-          </div>
-          <div class="app-list" id="appList" aria-live="polite"></div>
-          <p class="app-list-help">Aplikasi terpilih akan diblokir selama Brick Mode aktif.</p>
-          <button id="addBlocklistBtn" class="add-button" type="button"><span aria-hidden="true">＋</span> Tambah aplikasi atau situs</button>
+            <div class="app-list" id="appList" aria-live="polite"></div>
+            <p class="app-list-help">Aplikasi terpilih akan diblokir selama Brick Mode aktif.</p>
+            <button id="addBlocklistBtn" class="add-button" type="button"><span class="add-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span> Tambah aplikasi atau situs</button>
+          </section>
         </section>
-
-        <aside class="prototype-note">
-          <span aria-hidden="true">✦</span>
-          <div class="prototype-note-content">
-            <span>Prototipe lokal · NFC dan sinkronisasi cloud belum tersedia.</span>
-            <button id="checkUpdatesBtn" class="text-button update-check-button" type="button">Periksa pembaruan</button>
-            <p id="updateStatus" class="update-status" role="status" aria-live="polite"></p>
-          </div>
-        </aside>
       </main>
 
       <nav class="bottom-nav" aria-label="Navigasi utama">
         <button class="nav-button selected" id="homeNav" type="button" aria-current="page">
-          <span aria-hidden="true">⌂</span><small>Beranda</small>
+          <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg></span><small>Beranda</small>
         </button>
         <button class="nav-button" id="scheduleNav" type="button">
-          <span aria-hidden="true">◷</span><small>Jadwal</small>
+          <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg></span><small>Jadwal</small>
         </button>
         <button class="nav-button" id="appsNav" type="button">
-          <span aria-hidden="true">▦</span><small>Blokir</small>
+          <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z"/></svg></span><small>Blokir</small>
         </button>
       </nav>
     </div>
 
-    <dialog id="sleepSettingsDialog" class="settings-dialog" aria-labelledby="settingsHeading">
-      <form id="sleepSettingsForm">
-        <div class="dialog-header">
-          <div><p class="eyebrow">PENGATURAN MALAM</p><h2 id="settingsHeading">Jadwal istirahat</h2></div>
-          <button id="closeSettingsBtn" class="icon-button close-button" type="button" aria-label="Tutup">×</button>
-        </div>
-        <p class="dialog-copy">Atur jam tidur dan radius Brick untuk skenario prototipe.</p>
-        <div class="time-fields">
-          <label for="bedtimeInput">Waktu tidur<input id="bedtimeInput" type="time" value="22:30" required /></label>
-          <span aria-hidden="true">→</span>
-          <label for="wakeInput">Waktu bangun<input id="wakeInput" type="time" value="06:00" required /></label>
-        </div>
-        <fieldset class="days-field">
-          <legend>Ulangi setiap</legend>
-          <div class="day-picker">
-            <label><input type="checkbox" value="1" checked /><span>Sn</span></label>
-            <label><input type="checkbox" value="2" checked /><span>Sl</span></label>
-            <label><input type="checkbox" value="3" checked /><span>Rb</span></label>
-            <label><input type="checkbox" value="4" checked /><span>Km</span></label>
-            <label><input type="checkbox" value="5" checked /><span>Jm</span></label>
-            <label><input type="checkbox" value="6" checked /><span>Sb</span></label>
-            <label><input type="checkbox" value="0" checked /><span>Mg</span></label>
-          </div>
-        </fieldset>
-        <label class="radius-field" for="radiusInput">Radius Brick <span id="radiusInputLabel">3 meter</span>
-          <input id="radiusInput" type="range" min="2" max="5" step="1" value="3" />
-          <span class="range-labels"><span>2 m</span><span>5 m</span></span>
-        </label>
-        <button class="primary-btn full-width" type="submit">Simpan jadwal</button>
-        <p class="notice" id="settingsNotice" role="status"></p>
-      </form>
-    </dialog>
-
-    <dialog id="blocklistDialog" class="settings-dialog manager-dialog" aria-labelledby="managerHeading">
+    <dialog id="blocklistDialog" class="settings-dialog manager-dialog" closedby="any" aria-labelledby="managerHeading">
       <div class="dialog-header">
-        <div><p class="eyebrow">PENGATURAN</p><h2 id="managerHeading">Kelola daftar blokir</h2></div>
-        <button id="closeManagerBtn" class="icon-button close-button" type="button" aria-label="Tutup">×</button>
+        <div><p class="eyebrow">Pengaturan</p><h2 id="managerHeading">Kelola daftar blokir</h2></div>
+        <button id="closeManagerBtn" class="icon-button close-button" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
-      <div class="tab-bar" role="tablist" aria-label="Jenis daftar blokir">
-        <button class="tab-btn selected" id="appsTab" type="button" role="tab" aria-selected="true">Aplikasi</button>
-        <button class="tab-btn" id="websitesTab" type="button" role="tab" aria-selected="false">Situs web</button>
+      <div class="tab-bar" focusgroup="tablist nomemory" aria-label="Jenis daftar blokir">
+        <button class="tab-btn" id="appsTab" type="button" aria-selected="true" focusgroupstart>Aplikasi</button>
+        <button class="tab-btn" id="websitesTab" type="button" aria-selected="false">Situs web</button>
       </div>
 
-      <section id="appsView" class="manager-view">
+      <section id="appsView" class="manager-view" role="tabpanel" aria-labelledby="appsTab">
         <h3>Daftar aplikasi</h3>
         <p class="help-text" id="appLockMessage">Aplikasi terpilih akan diblokir selama Brick Mode.</p>
         <div id="managedApps" class="managed-list"></div>
@@ -198,24 +203,24 @@
         <p class="help-text">Pilih aplikasi yang ingin dibatasi. Aplikasi portable dapat ditambahkan melalui file .exe.</p>
         <div id="choiceSourceView">
           <label class="visually-hidden" for="choiceSearch">Cari aplikasi</label>
-          <input id="choiceSearch" type="search" placeholder="Cari aplikasi..." />
+          <input id="choiceSearch" type="search" placeholder="Cari aplikasi" />
           <div id="appChoices" class="choice-list"></div>
           <button id="addAppsBtn" class="secondary-btn full-width" type="button">Tambahkan pilihan</button>
         </div>
-        <div id="browseSourceView" class="hidden">
+        <div id="browseSourceView" hidden>
           <p class="help-text">Dialog pemilihan file dibuka oleh agent lokal.</p>
           <button id="browseExeBtn" class="secondary-btn full-width" type="button">Telusuri file .exe</button>
         </div>
       </section>
 
-      <section id="websitesView" class="manager-view hidden">
+      <section id="websitesView" class="manager-view" role="tabpanel" aria-labelledby="websitesTab" hidden="until-found">
         <h3>Daftar situs</h3>
         <p class="help-text">Situs dijaga pada jendela Chrome khusus Brick Up.</p>
         <div id="managedWebsites" class="managed-list"></div>
         <form id="addWebsiteForm" class="website-form">
           <label for="websiteDomain">Tambah domain</label>
           <div class="inline-form">
-            <input id="websiteDomain" type="text" placeholder="contoh: instagram.com" required maxlength="253" />
+            <input id="websiteDomain" type="text" placeholder="instagram.com" required maxlength="253" />
             <button class="secondary-btn" type="submit">Tambah</button>
           </div>
         </form>
@@ -227,30 +232,30 @@
       <div class="onboarding-art" aria-hidden="true">
         <span class="onboarding-orbit orbit-one"></span>
         <span class="onboarding-orbit orbit-two"></span>
-        <span class="onboarding-moon">☾</span>
+        <span class="onboarding-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
       </div>
       <div class="onboarding-content">
         <div class="onboarding-progress" id="onboardingProgress" aria-label="Langkah onboarding"></div>
-        <p class="eyebrow" id="onboardingEyebrow">SELAMAT DATANG DI BRICK UP</p>
+        <p class="eyebrow" id="onboardingEyebrow">Selamat datang di Brick Up</p>
         <h2 id="onboardingTitle">Bangun dinding.<br />Istirahatkan pikiranmu.</h2>
         <p id="onboardingCopy">Taruh ponsel jauh dari Brick saat waktu istirahat. Saatnya memberi distraksi ruang untuk berhenti.</p>
       </div>
       <div class="onboarding-actions">
         <button id="onboardingSkipBtn" class="text-button" type="button">Lewati</button>
-        <button id="onboardingNextBtn" class="primary-btn" type="button">Mulai <span aria-hidden="true">›</span></button>
+        <button id="onboardingNextBtn" class="primary-btn" type="button">Mulai <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
       </div>
     </dialog>
 
     <div id="blockOverlay" class="overlay hidden" aria-live="assertive">
       <div class="overlay-card">
-        <span class="overlay-icon" aria-hidden="true">☾</span>
-        <p class="eyebrow">BRICK MODE AKTIF</p>
+        <span class="overlay-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+        <p class="eyebrow">Brick Mode aktif</p>
         <h2 id="overlayHeading">Saatnya meletakkan ponsel.</h2>
         <p id="overlayMessage">Aplikasi ini dibatasi selama waktu istirahat.</p>
         <button id="returnStudyBtn" class="primary-btn full-width" type="button">Kembali ke Brick Up</button>
       </div>
     </div>
 
-    <script src="brick_up.js?v=4"></script>
+    <script src="brick_up.js?v=5"></script>
   </body>
 </html>
