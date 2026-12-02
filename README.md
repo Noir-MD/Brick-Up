@@ -4,6 +4,28 @@ Brick Up adalah prototipe pendamping istirahat yang memvisualisasikan rutinitas
 malam, daftar aplikasi dan situs yang dibatasi, serta Brick Mode berbasis jadwal
 tidur dan kedekatan dengan beacon.
 
+## Fitur
+
+- Jadwal tidur dan bangun dengan sesi Brick Mode harian di web dan Android
+- Deteksi jarak fisik memakai beacon BLE (ESP32-C3) dengan estimasi RSSI dan
+  kalibrasi batas radius
+- Pemblokiran aplikasi Windows terpilih oleh agent lokal, dan aplikasi Android
+  terpilih melalui layanan Accessibility
+- Penjagaan situs pada jendela Chrome khusus Brick Up
+- Simulasi Brick Mode untuk mencoba rutinitas tanpa beacon
+- Pembaruan otomatis EXE dari GitHub Release dengan verifikasi SHA-256
+
+## Daftar isi
+
+- [Fitur](#fitur)
+- [Tampilan](#tampilan)
+- [Menjalankan prototipe Windows](#menjalankan-prototipe-windows)
+- [Build Windows EXE](#build-windows-exe)
+- [Aplikasi Android](#aplikasi-android)
+- [Struktur proyek](#struktur-proyek)
+- [Batasan prototipe](#batasan-prototipe)
+- [Dokumen proyek](#dokumen-proyek)
+
 ## Tampilan
 
 Dashboard web memakai navigasi sidebar pada layar lebar dan tab bawah pada
