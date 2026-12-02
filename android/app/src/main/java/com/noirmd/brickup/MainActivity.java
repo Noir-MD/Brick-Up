@@ -154,17 +154,8 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.rgb(11, 16, 32));
 
-        LinearLayout home = new LinearLayout(this);
-        LinearLayout schedule = new LinearLayout(this);
-        LinearLayout blocks = new LinearLayout(this);
-        homeView = pane(home);
-        scheduleView = pane(schedule);
-        blocksView = pane(blocks);
-        root.addView(homeView, paneParams());
-        root.addView(scheduleView, paneParams());
-        root.addView(blocksView, paneParams());
-
         LinearLayout header = row();
+        header.setPadding(dp(20), dp(24), dp(20), dp(8));
         TextView mark = text("B", 15, Color.rgb(21, 21, 35), true);
         mark.setGravity(Gravity.CENTER);
         mark.setBackground(roundBackground(Color.rgb(255, 112, 121), 10));
@@ -185,7 +176,18 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
         ));
-        home.addView(header, matchWidth());
+        root.addView(header, matchWidth());
+
+        LinearLayout home = new LinearLayout(this);
+        LinearLayout schedule = new LinearLayout(this);
+        LinearLayout blocks = new LinearLayout(this);
+        homeView = pane(home);
+        scheduleView = pane(schedule);
+        blocksView = pane(blocks);
+        root.addView(homeView, paneParams());
+        root.addView(scheduleView, paneParams());
+        root.addView(blocksView, paneParams());
+
         TextView heading = text("Waktunya beristirahat", 29, Color.WHITE, true);
         heading.setPadding(0, dp(8), 0, dp(8));
         home.addView(heading);
@@ -337,7 +339,7 @@ public class MainActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(20), dp(24), dp(20), dp(24));
+        content.setPadding(dp(20), dp(8), dp(20), dp(24));
         scroll.addView(content);
         return scroll;
     }
