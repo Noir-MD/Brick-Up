@@ -1368,25 +1368,19 @@ dialog::backdrop {
   font-weight: 500;
 }
 
-@media (min-width: 720px) {
-  .app-shell {
-    margin: 24px auto;
-    min-height: calc(100dvh - 48px);
-    border: 1px solid var(--line);
-    border-radius: 24px;
-  }
-
-  .bottom-nav {
-    bottom: 24px;
-    border: 1px solid var(--line-strong);
-    border-radius: 16px;
-  }
-}
-
 @media (min-width: 760px) {
   .app-shell {
-    width: min(100%, 1080px);
-    padding: 32px 36px calc(124px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 32px 40px;
+    padding-left: calc(240px + 40px);
+    border: 0;
+    border-radius: 0;
+  }
+
+  .dashboard {
+    max-width: 1080px;
   }
 
   .view-home {
@@ -1407,7 +1401,40 @@ dialog::backdrop {
   }
 
   .bottom-nav {
-    width: min(100%, 1080px);
+    top: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 240px;
+    min-height: 100dvh;
+    padding: 108px 16px 32px;
+    border-top: 0;
+    border-right: 1px solid var(--line-strong);
+    border-radius: 0;
+    transform: none;
+  }
+
+  .brand {
+    position: fixed;
+    top: 32px;
+    left: 16px;
+    width: 208px;
+  }
+
+  .nav-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 10px;
+  }
+
+  .nav-button.selected {
+    background: var(--accent-soft);
   }
 }
 
