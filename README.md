@@ -4,6 +4,21 @@ Brick Up adalah prototipe pendamping istirahat yang memvisualisasikan rutinitas
 malam, daftar aplikasi dan situs yang dibatasi, serta Brick Mode berbasis jadwal
 tidur dan kedekatan dengan beacon.
 
+## Tampilan
+
+Dashboard web memakai navigasi sidebar pada layar lebar dan tab bawah pada
+layar ponsel.
+
+![Dashboard web pada desktop](./docs/screenshots/web-desktop.png)
+
+![Dashboard web pada ponsel](./docs/screenshots/web-mobile.png)
+
+Aplikasi Android memiliki tiga tampilan: Beranda, Jadwal, dan Blokir.
+
+| Beranda | Jadwal | Blokir |
+| --- | --- | --- |
+| ![Beranda Android](./docs/screenshots/android-home.png) | ![Jadwal Android](./docs/screenshots/android-jadwal.png) | ![Blokir Android](./docs/screenshots/android-blokir.png) |
+
 ## Menjalankan prototipe Windows
 
 Prototipe ini menggunakan agent lokal untuk mengelola daftar blokir dan menutup
