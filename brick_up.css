@@ -204,6 +204,10 @@ svg {
   align-content: start;
 }
 
+.view[hidden] {
+  display: none;
+}
+
 .eyebrow {
   margin: 0;
   color: var(--muted);
