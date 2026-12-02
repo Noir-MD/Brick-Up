@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
     private TextView accessibilityText;
     private TextView radiusText;
     private TextView sessionCountdown;
+    private TextView statusPill;
     private int latestSelectedRssi;
     private boolean hasSelectedRssi;
     private boolean receiverRegistered;
@@ -163,8 +164,28 @@ public class MainActivity extends Activity {
         root.addView(scheduleView, paneParams());
         root.addView(blocksView, paneParams());
 
-        TextView brand = text("Brick Up", 13, Color.rgb(255, 112, 121), true);
-        home.addView(brand);
+        LinearLayout header = row();
+        TextView mark = text("B", 15, Color.rgb(21, 21, 35), true);
+        mark.setGravity(Gravity.CENTER);
+        mark.setBackground(roundBackground(Color.rgb(255, 112, 121), 10));
+        header.addView(mark, new LinearLayout.LayoutParams(dp(36), dp(36)));
+        addGap(header, 12);
+        LinearLayout brandColumn = new LinearLayout(this);
+        brandColumn.setOrientation(LinearLayout.VERTICAL);
+        brandColumn.addView(text("Brick Up", 14, Color.WHITE, true), matchWidth());
+        brandColumn.addView(text("Waktunya istirahat", 11, Color.rgb(159, 169, 193), false), matchWidth());
+        header.addView(brandColumn, weighted());
+        statusPill = text("Siap", 12, Color.rgb(159, 169, 193), true);
+        statusPill.setGravity(Gravity.CENTER);
+        statusPill.setPadding(dp(12), dp(6), dp(12), dp(6));
+        GradientDrawable pillBackground = roundBackground(Color.rgb(21, 30, 48), 999);
+        pillBackground.setStroke(dp(1), Color.rgb(32, 42, 60));
+        statusPill.setBackground(pillBackground);
+        header.addView(statusPill, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        ));
+        home.addView(header, matchWidth());
         TextView heading = text("Waktunya beristirahat", 29, Color.WHITE, true);
         heading.setPadding(0, dp(8), 0, dp(8));
         home.addView(heading);
@@ -503,6 +524,8 @@ public class MainActivity extends Activity {
             statusText.setText(R.string.session_near);
         }
         sessionButtonText.setText(active ? R.string.session_stop : R.string.session_start);
+        statusPill.setText(active ? "Aktif" : "Siap");
+        statusPill.setTextColor(active ? Color.rgb(255, 112, 121) : Color.rgb(159, 169, 193));
         if (active) {
             long remaining = Math.max(0, BrickPrefs.sessionEnd(this) - System.currentTimeMillis()) / 1000;
             sessionCountdown.setText(String.format(
