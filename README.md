@@ -35,13 +35,13 @@ layar ponsel.
 
 ![Dashboard web pada desktop](./docs/screenshots/web-desktop.png)
 
-![Dashboard web pada ponsel](./docs/screenshots/web-mobile.png)
+<img src="./docs/screenshots/web-mobile.png" width="320" alt="Dashboard web pada ponsel">
 
 Aplikasi Android memiliki tiga tampilan: Beranda, Jadwal, dan Blokir.
 
 | Beranda | Jadwal | Blokir |
 | --- | --- | --- |
-| ![Beranda Android](./docs/screenshots/android-home.png) | ![Jadwal Android](./docs/screenshots/android-jadwal.png) | ![Blokir Android](./docs/screenshots/android-blokir.png) |
+| <img src="./docs/screenshots/android-home.png" width="260" alt="Beranda Android"> | <img src="./docs/screenshots/android-jadwal.png" width="260" alt="Jadwal Android"> | <img src="./docs/screenshots/android-blokir.png" width="260" alt="Blokir Android"> |
 
 ## Menjalankan prototipe Windows
 
