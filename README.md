@@ -122,6 +122,21 @@ Untuk lingkungan pengembangan, pasang dependensi pengujian dengan
 python -m pytest .\tests
 ```
 
+## Struktur proyek
+
+| Berkas | Peran |
+| --- | --- |
+| `brick_up.html`, `brick_up.css`, `brick_up.js` | Dashboard web satu halaman tanpa framework |
+| `brick_up_server.py` | Melayani UI dan menjalankan agent desktop Windows |
+| `brick_up_core.py` | Daftar blokir dan sesi tidur agent lokal |
+| `brick_up_ble.py` | Pemindaian iklan BLE dan estimasi jarak beacon lewat RSSI |
+| `brick_up_url_guard.py` | Menjaga jendela Chrome khusus dan menutupnya pada situs yang diblokir |
+| `brick_up_update.py` | Pemeriksaan rilis GitHub dan penggantian EXE dengan verifikasi SHA-256 |
+| `brick_up.spec` | Konfigurasi build PyInstaller |
+| `tests/` | Unit test pytest |
+| `android/` | Proyek Android native (Java, tanpa dependensi Material) |
+| `.github/workflows/release-windows.yml` | Build dan rilis EXE otomatis saat tag `vX.Y.Z` didorong |
+
 ## Batasan prototipe
 
 - Jam tidur masih diaktifkan melalui tombol simulasi. Pemindaian BLE berjalan
