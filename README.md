@@ -23,6 +23,8 @@ tidur dan kedekatan dengan beacon.
 - [Build Windows EXE](#build-windows-exe)
 - [Aplikasi Android](#aplikasi-android)
 - [Struktur proyek](#struktur-proyek)
+- [Kontribusi](#kontribusi)
+- [Pengujian](#pengujian)
 - [Batasan prototipe](#batasan-prototipe)
 - [Dokumen proyek](#dokumen-proyek)
 
@@ -137,13 +139,6 @@ membuka ulang aplikasi. Simpan `BrickUp.exe` di folder yang dapat ditulis oleh
 akun pengguna; pembaruan tidak dapat mengganti EXE di folder terlindungi seperti
 `Program Files` tanpa hak administrator.
 
-Untuk lingkungan pengembangan, pasang dependensi pengujian dengan
-`python -m pip install -r .\requirements-dev.txt`, lalu jalankan:
-
-```powershell
-python -m pytest .\tests
-```
-
 ## Struktur proyek
 
 | Berkas | Peran |
@@ -158,6 +153,28 @@ python -m pytest .\tests
 | `tests/` | Unit test pytest |
 | `android/` | Proyek Android native (Java, tanpa dependensi Material) |
 | `.github/workflows/release-windows.yml` | Build dan rilis EXE otomatis saat tag `vX.Y.Z` didorong |
+
+## Kontribusi
+
+Kerjakan setiap perubahan pada branch terpisah, lalu ajukan pull request ke
+`main`. Hindari mendorong langsung ke `main`; satu PR sebaiknya membawa satu
+perubahan yang fokus agar mudah direview.
+
+## Pengujian
+
+Pasang dependensi pengujian, lalu jalankan unit test Python:
+
+```powershell
+python -m pip install -r .\requirements-dev.txt
+python -m pytest .\tests
+```
+
+Perubahan Android diverifikasi dengan build debug:
+
+```powershell
+cd .\android
+.\gradlew.bat assembleDebug
+```
 
 ## Batasan prototipe
 
