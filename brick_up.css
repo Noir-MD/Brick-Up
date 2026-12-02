@@ -1420,6 +1420,7 @@ dialog::backdrop {
     position: fixed;
     top: 32px;
     left: 16px;
+    z-index: 4;
     width: 208px;
   }
 
