@@ -103,7 +103,7 @@ const onboardingSteps = [
   {
     eyebrow: '2. Pilih gangguan',
     title: 'Batasi aplikasi<br />yang menghabiskan waktu.',
-    copy: 'Pilih aplikasi dan situs yang harus berhenti saat kamu meninggalkan radius Brick.'
+    copy: 'Pilih aplikasi dan situs yang harus berhenti saat kamu berada di dalam radius Brick.'
   },
   {
     eyebrow: '3. Siapkan beacon',
@@ -113,7 +113,7 @@ const onboardingSteps = [
   {
     eyebrow: 'Semua siap',
     title: 'Brick Up menjaga<br />saat kamu beristirahat.',
-    copy: 'Aktifkan jam tidur; Brick Mode berjalan saat beacon BLE berada di luar radius.'
+    copy: 'Aktifkan jam tidur; Brick Mode berjalan saat beacon BLE berada di dalam radius.'
   }
 ];
 let onboardingIndex = 0;
@@ -377,7 +377,7 @@ const ICONS = {
 
 function renderSimulation() {
   const bedtimeOn = state.settings.bedtimeSimulated;
-  const outsideRadius = state.ble.outside === true;
+  const insideRadius = state.ble.outside === false;
   const locked = isSessionLocked();
   elements.simulateBedtimeBtn.setAttribute('aria-pressed', String(bedtimeOn));
   elements.simulateBedtimeBtn.disabled = state.syncingSimulation;
@@ -394,9 +394,9 @@ function renderSimulation() {
   elements.modeStatus.classList.toggle('is-active', locked);
   elements.modeStatus.innerHTML = locked
     ? `<span class="mode-status-icon" aria-hidden="true">${ICONS.check}</span><span><strong>Brick Mode aktif.</strong> Aplikasi dan situs terpilih sedang diblokir.</span>`
-    : bedtimeOn && outsideRadius
+    : bedtimeOn && insideRadius
       ? `<span class="mode-status-icon" aria-hidden="true">${ICONS.bluetooth}</span><span>Mengaktifkan simulasi Brick Mode…</span>`
-      : `<span class="mode-status-icon" aria-hidden="true">${ICONS.info}</span><span>Aktifkan jam tidur dan pastikan beacon BLE berada di luar radius.</span>`;
+      : `<span class="mode-status-icon" aria-hidden="true">${ICONS.info}</span><span>Aktifkan jam tidur dan pastikan beacon BLE berada di dalam radius.</span>`;
 
   const brickHeading = document.getElementById('brickHeading');
   const brickCopy = brickHeading?.nextElementSibling;
@@ -405,19 +405,19 @@ function renderSimulation() {
       brickHeading.textContent = 'Brick-mu, di luar jangkauan.';
       brickCopy.textContent = 'Sinyal BLE menunjukkan beacon berada di luar radius deteksi.';
     } else if (state.ble.selected_id && state.ble.distance_m !== null) {
-      const displayedOutsideRadius = state.ble.outside === false;
-      brickHeading.textContent = displayedOutsideRadius
-        ? 'Brick-mu, di luar jangkauan.'
-        : 'Kamu kembali dekat Brick.';
-      brickCopy.textContent = displayedOutsideRadius
-        ? 'Sinyal BLE menunjukkan beacon berada di luar radius deteksi.'
-        : 'Sinyal BLE menunjukkan beacon berada di dalam radius deteksi.';
+      const displayedInsideRadius = state.ble.outside === false;
+      brickHeading.textContent = displayedInsideRadius
+        ? 'Kamu kembali dekat Brick.'
+        : 'Brick-mu, di luar jangkauan.';
+      brickCopy.textContent = displayedInsideRadius
+        ? 'Sinyal BLE menunjukkan beacon berada di dalam radius deteksi.'
+        : 'Sinyal BLE menunjukkan beacon berada di luar radius deteksi.';
     } else if (state.ble.selected_id && state.ble.outside === true) {
       brickHeading.textContent = 'Brick-mu, di luar jangkauan.';
       brickCopy.textContent = 'Sinyal BLE menunjukkan beacon berada di luar radius deteksi.';
-    } else if (outsideRadius) {
-      brickHeading.textContent = 'Brick-mu, di luar jangkauan.';
-      brickCopy.textContent = 'HP diperkirakan jauh dari Brick. Sistem mengunci aplikasi selama jadwal istirahat aktif.';
+    } else if (insideRadius) {
+      brickHeading.textContent = 'Kamu kembali dekat Brick.';
+      brickCopy.textContent = 'Beacon berada di dalam radius deteksi. Sistem mengunci aplikasi selama jadwal istirahat aktif.';
     } else {
       brickHeading.textContent = 'Kamu kembali dekat Brick.';
       brickCopy.textContent = 'Hubungkan beacon BLE untuk mendeteksi radius.';
@@ -477,7 +477,7 @@ function renderBleStatus() {
     status.textContent = `Sinyal ${state.ble.selected_name || 'beacon'} hilang; dianggap di luar radius.`;
     status.classList.remove('error');
   } else if (state.ble.rssi !== null) {
-    const proximity = state.ble.outside ? 'di dalam' : 'di luar';
+    const proximity = state.ble.outside ? 'di luar' : 'di dalam';
     status.textContent =
       `RSSI ${state.ble.rssi} dBm · estimasi ${state.ble.distance_m} m · ${proximity} radius`;
     status.classList.remove('error');
@@ -544,7 +544,7 @@ function hasRulesToBlock() {
 
 async function syncSimulationState() {
   const shouldLock = state.settings.bedtimeSimulated
-    && state.ble.outside === true;
+    && state.ble.outside === false;
   const locked = isSessionLocked();
   if (shouldLock === locked) return;
   state.syncingSimulation = true;

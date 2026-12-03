@@ -7,7 +7,7 @@ Nama Anggota:
 
 ## 1. Tujuan dan Ruang Lingkup
 
-Brick Up adalah aplikasi desktop Windows untuk membantu pengguna membatasi akses ke aplikasi dan situs ketika beacon BLE berada di luar radius yang dikonfigurasi. ESP32-C3 berfungsi sebagai pemancar beacon; komputer Windows menjalankan pemindai BLE dan logika aplikasi.
+Brick Up adalah aplikasi desktop Windows untuk membantu pengguna membatasi akses ke aplikasi dan situs ketika beacon BLE berada di dalam radius yang dikonfigurasi. ESP32-C3 berfungsi sebagai pemancar beacon; komputer Windows menjalankan pemindai BLE dan logika aplikasi.
 
 ## 2. Arsitektur Sistem
 

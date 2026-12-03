@@ -86,7 +86,7 @@ final class BrickPrefs {
     }
 
     static boolean isBlocking(Context context) {
-        return sessionActive(context) && outside(context);
+        return sessionActive(context) && !outside(context);
     }
 
     static int bedtimeMinutes(Context context) {

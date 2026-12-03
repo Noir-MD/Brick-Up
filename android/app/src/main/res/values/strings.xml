@@ -1,16 +1,16 @@
 <resources>
     <string name="app_name">Brick Up</string>
     <string name="accessibility_service_label">Brick Up app restriction</string>
-    <string name="accessibility_service_description">Shows Brick Mode when a selected app is opened during a rest session and the beacon is out of range.</string>
+    <string name="accessibility_service_description">Menampilkan layar pembatasan saat aplikasi terpilih dibuka selama sesi istirahat dan beacon berada di dalam radius.</string>
     <string name="schedule_display">Tidur %1$s → Bangun %2$s</string>
     <string name="schedule_changed">Jadwal tersimpan. Aktifkan kembali alarm harian jika berubah.</string>
     <string name="schedule_activated">Jadwal harian aktif.</string>
     <string name="session_idle">Sesi istirahat belum aktif.</string>
-    <string name="session_outside">Brick Mode aktif: beacon di luar radius atau sinyal hilang.</string>
-    <string name="session_near">Beacon berada di dalam radius; aplikasi dibatasi sementara tidak aktif.</string>
+    <string name="session_outside">Beacon di luar radius atau sinyal hilang; aplikasi belum dibatasi.</string>
+    <string name="session_near">Beacon berada di dalam radius; aplikasi dibatasi.</string>
     <string name="session_stop">Akhiri sesi istirahat</string>
     <string name="session_start">Mulai sesi istirahat sekarang</string>
-    <string name="beacon_not_selected">Belum ada beacon dipilih. Sinyal yang hilang dianggap di luar radius.</string>
+    <string name="beacon_not_selected">Belum ada beacon dipilih. Sinyal harus terdeteksi di dalam radius agar aplikasi dibatasi.</string>
     <string name="beacon_selected">Beacon terpilih: %1$s</string>
     <string name="accessibility_on">Accessibility aktif.</string>
     <string name="accessibility_off">Accessibility belum aktif. Aktifkan Brick Up di pengaturan Android agar pembatasan bekerja.</string>

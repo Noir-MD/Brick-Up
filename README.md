@@ -58,7 +58,7 @@ Buka dashboard di jendela Chrome yang dibuat oleh agent. Tombol **Jam tidur
 dimulai** menyimulasikan jadwal istirahat; deteksi radius menggunakan beacon BLE
 yang dipilih dan tidak disimulasikan. Untuk deteksi fisik, pindai dan pilih
 beacon BLE di kartu Brick. Pemblokiran dimulai saat sinyal menunjukkan beacon
-berada di luar radius. Atur jadwal, hari, dan radius melalui **Atur jadwal**;
+berada di dalam radius. Atur jadwal, hari, dan radius melalui **Atur jadwal**;
 durasi sesi dibatasi 15 menit sampai 12 jam.
 
 Untuk memakai ESP32-C3, pastikan perangkat menyiarkan iklan BLE (advertisement),
@@ -116,8 +116,9 @@ dan hanya untuk pengujian, karena APK debug memuat flag
 `android:debuggable`. Pada penggunaan pertama, izinkan Bluetooth dan notifikasi,
 aktifkan alarm tepat untuk jadwal otomatis, dan aktifkan Brick Up pada
 pengaturan Accessibility Android. Pilih aplikasi yang hendak dibatasi, pindai
-lalu pilih beacon, dan atur radius. Tanpa beacon yang dipilih atau ketika sinyal
-hilang, status dianggap di luar radius.
+lalu pilih beacon, dan atur radius. Aplikasi dibatasi hanya saat sesi aktif,
+beacon terpilih terdeteksi, dan perkiraan jaraknya berada di dalam radius.
+Tanpa beacon yang dipilih atau ketika sinyal hilang, aplikasi tidak dibatasi.
 
 APK untuk dipasang di ponsel diambil dari halaman Releases, bukan dari build
 lokal. Workflow **Build Android APK** menjalankan `assembleRelease` dengan

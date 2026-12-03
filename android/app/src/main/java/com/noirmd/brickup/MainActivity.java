@@ -292,7 +292,7 @@ public class MainActivity extends Activity {
         schedule.addView(caveat);
 
         blocks.addView(sectionTitle("Aplikasi yang dibatasi"));
-        TextView appHelp = text("Pilih aplikasi. Saat Brick Mode aktif dan beacon di luar radius, aplikasi ini akan tertutup oleh layar Brick Up.", 14, Color.rgb(196, 202, 220), false);
+        TextView appHelp = text("Pilih aplikasi. Saat sesi aktif dan beacon berada di dalam radius, aplikasi ini akan tertutup oleh layar Brick Up.", 14, Color.rgb(196, 202, 220), false);
         blocks.addView(appHelp);
         Button accessibilityButton = quietButton("Aktifkan izin Accessibility");
         accessibilityButton.setOnClickListener(view -> openAccessibilitySettings());
