@@ -104,26 +104,37 @@ berjalan pada Android; berkas Windows `.exe` tidak dapat dijalankan di ponsel,
 dan belum ada aplikasi iOS. Aplikasi Android dapat memindai beacon BLE, membuat
 jadwal harian, dan membatasi aplikasi yang dipilih melalui layanan Accessibility.
 
-Build APK debug dari Windows dengan Android SDK, JDK 17, dan Gradle:
+Build APK dari Windows dengan Android SDK, JDK 17, dan Gradle:
 
 ```powershell
 cd .\android
 .\gradlew.bat assembleDebug
 ```
 
-APK berada di `.\android\app\build\outputs\apk\debug\app-debug.apk`. Pada
-penggunaan pertama, izinkan Bluetooth dan notifikasi, aktifkan alarm tepat untuk
-jadwal otomatis, dan aktifkan Brick Up pada pengaturan Accessibility Android.
-Pilih aplikasi yang hendak dibatasi, pindai lalu pilih beacon, dan atur radius.
-Tanpa beacon yang dipilih atau ketika sinyal hilang, status dianggap di luar
-radius.
+APK hasil build lokal berada di `.\android\app\build\outputs\apk\debug\app-debug.apk`
+dan hanya untuk pengujian, karena APK debug memuat flag
+`android:debuggable`. Pada penggunaan pertama, izinkan Bluetooth dan notifikasi,
+aktifkan alarm tepat untuk jadwal otomatis, dan aktifkan Brick Up pada
+pengaturan Accessibility Android. Pilih aplikasi yang hendak dibatasi, pindai
+lalu pilih beacon, dan atur radius. Tanpa beacon yang dipilih atau ketika sinyal
+hilang, status dianggap di luar radius.
 
-APK juga dapat diambil tanpa membangunnya sendiri. Setiap tag `vX.Y.Z` membuat
-CI menambahkan `BrickUp-debug.apk` ke rilis versi tersebut, dan workflow
-**Build Android APK** dapat dijalankan manual dari tab Actions untuk
-mengunggah build percobaan ke rilis pra-tag `android-latest`. Karena APK debug
-ditandatangani dengan kunci sementara pada setiap runner, memasang build dari
-sumber lain memerlukan penghapusan aplikasi lama terlebih dahulu.
+APK untuk dipasang di ponsel diambil dari halaman Releases, bukan dari build
+lokal. Workflow **Build Android APK** menjalankan `assembleRelease` dengan
+penanda tanganan kunci rilis dari Actions secrets, lalu mengunggah
+`BrickUp.apk` ke rilis versi. Workflow yang sama dapat dijalankan manual dari
+tab Actions dengan mengisi tag rilis tujuan.
+
+Penanda tanganan memakai `BRICKUP_KEYSTORE_FILE`, `BRICKUP_KEYSTORE_PASSWORD`,
+`BRICKUP_KEY_ALIAS`, dan `BRICKUP_KEY_PASSWORD`. `build.gradle.kts` hanya
+mengaktifkan konfigurasi penanda tanganan itu bila berkas keystore tersedia,
+sehingga `assembleDebug` di mesin pengembang tetap berjalan tanpa kunci apa pun.
+Empat secrets Actions wajib ada agar build rilis dapat diunggah: keystore dalam
+Base64, sandi keystore, alias kunci, dan sandi kunci.
+
+Bila kunci penanda tangan lama hilang atau diganti, ponsel yang sudah memasang
+APK lama tidak dapat menerima pembaruan bertumpuk dan harus menghapus aplikasi
+terlebih dahulu.
 
 Pemindaian BLE berjalan pada layanan latar depan dengan notifikasi. Android/OEM
 dapat menghentikan layanan latar belakang; pengguna juga dapat mematikan izin
@@ -160,7 +171,7 @@ akun pengguna; pembaruan tidak dapat mengganti EXE di folder terlindungi seperti
 | `tests/` | Unit test pytest |
 | `android/` | Proyek Android native (Java, tanpa dependensi Material) |
 | `.github/workflows/release-windows.yml` | Build dan rilis EXE otomatis saat tag `vX.Y.Z` didorong |
-| `.github/workflows/release-android.yml` | Build APK debug dan pemasangannya ke rilis GitHub |
+| `.github/workflows/release-android.yml` | Build APK rilis bertanda tangan dan unggahnya ke GitHub Releases |
 
 ## Kontribusi
 
@@ -197,6 +208,11 @@ cd .\android
   dipantau.
 - Ini bukan mekanisme anti-tamper: pengguna masih dapat menghentikan agent atau
   menjalankan aplikasi dengan hak administrator yang lebih tinggi.
+- APK dipasang manual dari halaman Releases, bukan dari Google Play. Android
+  dapat menampilkan peringatan Play Protect karena sumber penerbitnya tidak
+  dikenal, dan izin Accessibility yang diminta aplikasi memperkuat peringatan
+  tersebut. APK rilis sudah tidak membawa flag debuggable, tetapi peringatan
+  tetap mungkin muncul dan pengguna harus memilih pemasangan lanjutan.
 
 ## Dokumen proyek
 
