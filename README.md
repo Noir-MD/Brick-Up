@@ -118,6 +118,13 @@ Pilih aplikasi yang hendak dibatasi, pindai lalu pilih beacon, dan atur radius.
 Tanpa beacon yang dipilih atau ketika sinyal hilang, status dianggap di luar
 radius.
 
+APK juga dapat diambil tanpa membangunnya sendiri. Setiap tag `vX.Y.Z` membuat
+CI menambahkan `BrickUp-debug.apk` ke rilis versi tersebut, dan workflow
+**Build Android APK** dapat dijalankan manual dari tab Actions untuk
+mengunggah build percobaan ke rilis pra-tag `android-latest`. Karena APK debug
+ditandatangani dengan kunci sementara pada setiap runner, memasang build dari
+sumber lain memerlukan penghapusan aplikasi lama terlebih dahulu.
+
 Pemindaian BLE berjalan pada layanan latar depan dengan notifikasi. Android/OEM
 dapat menghentikan layanan latar belakang; pengguna juga dapat mematikan izin
 Accessibility, sehingga ini bukan penguncian anti-tamper. Pemblokiran hanya
@@ -153,6 +160,7 @@ akun pengguna; pembaruan tidak dapat mengganti EXE di folder terlindungi seperti
 | `tests/` | Unit test pytest |
 | `android/` | Proyek Android native (Java, tanpa dependensi Material) |
 | `.github/workflows/release-windows.yml` | Build dan rilis EXE otomatis saat tag `vX.Y.Z` didorong |
+| `.github/workflows/release-android.yml` | Build APK debug dan pemasangannya ke rilis GitHub |
 
 ## Kontribusi
 
