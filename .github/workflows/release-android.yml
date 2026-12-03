@@ -2,6 +2,12 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Tag rilis tempat APK diunggah
+        required: false
+        default: v0.1.0
+        type: string
   push:
     tags:
       - "v*"
@@ -22,39 +28,40 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Build debug APK
+      - name: Siapkan kunci penanda tangan
+        env:
+          BRICKUP_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          printf '%s' "$BRICKUP_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/brickup-release.jks"
+          echo "BRICKUP_KEYSTORE_FILE=$RUNNER_TEMP/brickup-release.jks" >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        env:
+          BRICKUP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          BRICKUP_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          BRICKUP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../BrickUp-debug.apk
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/BrickUp.apk"
 
-      - name: Add APK to the versioned release
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Unggah APK ke rilis
         env:
           GH_TOKEN: ${{ github.token }}
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          for attempt in $(seq 1 60); do
-            if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-              break
-            fi
-            sleep 10
-          done
-          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null
-          gh release upload "$GITHUB_REF_NAME" BrickUp-debug.apk \
-            --repo "$GITHUB_REPOSITORY" --clobber
-
-      - name: Publish testing build
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create android-latest \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --title "Brick Up Android (build terbaru)" \
-            --prerelease \
-            --notes "Build Android terbaru untuk dicoba langsung di ponsel, dibuat oleh CI dari branch default. Bukan rilis versi resmi." \
-            || true
-          gh release upload android-latest BrickUp-debug.apk \
+          release="$GITHUB_REF_NAME"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            release="$INPUT_RELEASE_TAG"
+          else
+            for attempt in $(seq 1 60); do
+              if gh release view "$release" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+                break
+              fi
+              sleep 10
+            done
+          fi
+          gh release view "$release" --repo "$GITHUB_REPOSITORY" >/dev/null
+          gh release upload "$release" "$GITHUB_WORKSPACE/BrickUp.apk" \
             --repo "$GITHUB_REPOSITORY" --clobber
