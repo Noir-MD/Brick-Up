@@ -21,7 +21,7 @@ import psutil
 from brick_up_core import default_data_dir
 
 
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.1.1"
 REPOSITORY = "Noir-MD/Brick-Up"
 RELEASES_API_URL = f"https://api.github.com/repos/{REPOSITORY}/releases/latest"
 MAX_UPDATE_BYTES = 250 * 1024 * 1024

@@ -401,12 +401,20 @@ function renderSimulation() {
   const brickHeading = document.getElementById('brickHeading');
   const brickCopy = brickHeading?.nextElementSibling;
   if (brickHeading && brickCopy) {
-    if (state.ble.selected_id && state.ble.outside === true) {
+    if (state.ble.selected_id && state.ble.signal_lost) {
       brickHeading.textContent = 'Brick-mu, di luar jangkauan.';
       brickCopy.textContent = 'Sinyal BLE menunjukkan beacon berada di luar radius deteksi.';
     } else if (state.ble.selected_id && state.ble.distance_m !== null) {
-      brickHeading.textContent = 'Beacon berada dalam jangkauan.';
-      brickCopy.textContent = 'Jarak diperkirakan dari RSSI BLE; sesuaikan radius untuk mengatur batas deteksi.';
+      const displayedOutsideRadius = state.ble.outside === false;
+      brickHeading.textContent = displayedOutsideRadius
+        ? 'Brick-mu, di luar jangkauan.'
+        : 'Kamu kembali dekat Brick.';
+      brickCopy.textContent = displayedOutsideRadius
+        ? 'Sinyal BLE menunjukkan beacon berada di luar radius deteksi.'
+        : 'Sinyal BLE menunjukkan beacon berada di dalam radius deteksi.';
+    } else if (state.ble.selected_id && state.ble.outside === true) {
+      brickHeading.textContent = 'Brick-mu, di luar jangkauan.';
+      brickCopy.textContent = 'Sinyal BLE menunjukkan beacon berada di luar radius deteksi.';
     } else if (outsideRadius) {
       brickHeading.textContent = 'Brick-mu, di luar jangkauan.';
       brickCopy.textContent = 'HP diperkirakan jauh dari Brick. Sistem mengunci aplikasi selama jadwal istirahat aktif.';
@@ -469,7 +477,7 @@ function renderBleStatus() {
     status.textContent = `Sinyal ${state.ble.selected_name || 'beacon'} hilang; dianggap di luar radius.`;
     status.classList.remove('error');
   } else if (state.ble.rssi !== null) {
-    const proximity = state.ble.outside ? 'di luar' : 'di dalam';
+    const proximity = state.ble.outside ? 'di dalam' : 'di luar';
     status.textContent =
       `RSSI ${state.ble.rssi} dBm · estimasi ${state.ble.distance_m} m · ${proximity} radius`;
     status.classList.remove('error');
