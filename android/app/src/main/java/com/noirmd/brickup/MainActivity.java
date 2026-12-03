@@ -383,6 +383,7 @@ public class MainActivity extends Activity {
                 icon.setTint(selected ? Color.rgb(255, 112, 121) : Color.rgb(159, 169, 193));
             }
         }
+        refreshStatus();
     }
 
     private void toggleSession() {
